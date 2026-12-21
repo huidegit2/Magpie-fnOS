@@ -48,18 +48,18 @@
         },
         "0.1.7038": {
           "changelog": "> 本次自动同步自 `v0.1.7036` 跨越至 `v0.1.7038`（汇总最近 2 个上游版本，最早含 `v0.1.7037`；完整记录见 [上游 Releases](https://github.com/yetone/magpie-releases/releases)）。\n\n### 上游 `v0.1.7038`\n\n**错误修复**\n*其他*\n- 修复了 ChatGPT API 账户因返回引用调用者原话的 400 响应而被停用的问题。\n\n### 上游 `v0.1.7037`\n\n**新功能**\n*路由*\n- 您现在可以右键单击模型芯片，将模型添加到路由组。",
-          "updated_at": "2026-12-21T10:16:51Z",
+          "updated_at": "2026-12-21T10:18:39Z",
           "os_min_version": "1.2.1200",
           "packages": {
             "arm": {
               "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7038/com.magpie.app-arm64.fpk",
-              "sha256": "5c7443a23d0c8c7a8b07ed19b843633c8f82deffdea331da78ff6ee277327cbf",
-              "size": 44754553
+              "sha256": "2c922e4a069dc1e5b32f0511c9712742718ca873bc113b0981a8e6e66841d5f8",
+              "size": 44754504
             },
             "x86": {
               "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7038/com.magpie.app-x86_64.fpk",
-              "sha256": "414b3d5fd28584bc7e433f4ab47e1d2858a816a9437106ee548f7490a3e5a495",
-              "size": 48365534
+              "sha256": "9a1e223677c5b431aee2f6881e02526cd5182d3572f07eba511fd5277f6d45a0",
+              "size": 48365484
             }
           }
         }
