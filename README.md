@@ -30,11 +30,11 @@
 
 ## 这是什么？
 
-这是 [yetone/magpie](https://github.com/yetone/magpie) 的飞牛 fnOS **原生应用封装**：将你订阅的 Claude、ChatGPT、Copilot、GLM Coding Plan、Kimi Code 等多家模型账号统一汇总到 NAS 上的本地 AI 网关，再通过 Web 控制台一键接入 Hermes Agent、Claude Code、Codex 等各类智能体。
+这是 [yetone/magpie](https://github.com/yetone/magpie) 的飞牛 fnOS **原生应用封装**：将你订阅的多家模型账号与中转池统一汇总到 NAS 上的本地 AI 网关，再通过 Web 控制台统一供各类 AI 智能体与开发工具按需调用。
 
 - **纯净上游无头内核**：直接打包经 **Ed25519 签名 + SHA-256 双重验签**的官方 `magpie-cli` 静态二进制，不做任何 Go 源码魔改。
 - **版本号严格同步上游**：GitHub Actions 每隔 **6 小时**自动检测 `yetone/magpie-releases` 新版本，自动提取官方中文更新说明并打包发布 ARM64 / x86_64 双架构 `.fpk` 与 `fnpack.json`。
-- **在线更新功能不丢失**：Hermes 探测、Zed 误报排除、局域网默认可用等 fnOS 适配全部沉淀在外层启动脚本与环境变量中，无论应用内在线更新多少次都自动保留。
+- **在线更新功能不丢失**：Zed 误报排除、局域网默认可用、本机应用环境注入等 fnOS 适配全部沉淀在外层启动脚本与环境变量中，无论应用内在线更新多少次都自动保留。
 
 > [!IMPORTANT]
 > 首次安装时需设置 **Web 控制台登录密钥（Sign in key，16–128 位）**。密钥仅以 `0600` 权限保存在本机私有目录，绝不写入桌面快捷入口 URL；首次从飞牛桌面打开 Magpie 时请输入该密钥登录。
@@ -48,7 +48,7 @@
 | 原生 `.fpk` | 无需 Docker，非 root 包用户运行（`run-as: package`），完整遵循飞牛应用规范 |
 | 双架构支持 | 自动构建 **ARM64** 与 **x86_64** 两个安装包，并附带无 BOM `SHA256SUMS.txt` |
 | 官方在线更新 + FPK 升级双轨并行 | 运行时副本位于可写目录 `$TRIM_PKGVAR/bin/magpie`，在线更新后重启或误装旧 `.fpk` 均不会降级 |
-| Hermes Agent 自动识别 | 启动时自动探测 `/vol*/@appdata` 中的飞牛版 Hermes Agent 配置与 CLI，无需手动指定路径 |
+| 沙箱隔离与零权限网关 | 独立包用户运行，各类智能体均可通过网关地址 + 密钥零权限接入；如需直连改写配置亦支持双向 ACL 授权 |
 | 自动排除 Zed 误报 | 自动屏蔽 fnOS 系统自带的 `/usr/sbin/zed`（ZFS 守护进程），告别 Agents 页面误报 |
 | 局域网开箱可用 | 首次安装默认开启局域网共享（AI 网关默认端口 `3425`），远程访问强制校验网关密钥 |
 | 适配 FnDepot V2 商店源 | 根目录维护标准 `fnpack.json`，发布新版本自动回写校验和与中文更新日志 |
@@ -94,7 +94,7 @@
 
 1. **应用内官方在线更新**：
    - Magpie 运行的是 `$TRIM_PKGVAR/bin/magpie` 可写副本，可直接在 Web 控制台点击检查/安装官方更新（内置上游 Ed25519 + GitHub SLSA 构建溯源校验）。
-   - 更新后自动通过 `syscall.Exec` 原地重启，PID、环境变量、`HERMES_HOME`、Zed 排除与端口密钥全部无缝继承。
+   - 更新后自动通过 `syscall.Exec` 原地重启，PID、环境变量、Zed 排除与端口密钥全部无缝继承。
    - 应用中心重启时自动比对版本号，**只要运行时版本 ≥ 包内版本就保持最新，绝不回退**。
 2. **覆盖安装新版 `.fpk`（含 FnDepot 自动推送）**：
    - 仓库每 6 小时自动同步上游新版本并发布 `.fpk`；覆盖升级时，所有数据、登录密钥、自定义端口与已关闭/开启的局域网设置均完整保留。
@@ -103,37 +103,30 @@
 
 ## 智能体联动与局域网说明
 
-### Hermes Agent 识别与跨应用权限说明
+### 智能体接入与跨应用权限说明
 
-- 启动脚本会自动扫描 `/vol*/@appdata` 下的 `com.hermes.agent`（或名称含 `hermes` 且存在 `config.yaml` / `state.db` 等标记的目录），自动注入 `HERMES_HOME` 并关联其 CLI 路径。
-- 由于飞牛原生应用各自以独立非 root 包用户隔离运行（Hermes 的 `home` 目录默认 `0700`），如果直接在 Magpie 的 **Agents** 页面设置 Hermes 路由时遇到：
-  ```text
-  open /vol1/@appdata/com.hermes.agent/home/config.yaml: permission denied
-  ```
-  说明 Magpie 包用户尚未获得 Hermes 配置目录的读写权限，可按需选择以下任一方式接入：
+由于飞牛原生应用各自以独立非 root 包用户隔离运行（各应用私有数据目录通常为 `0700`），在 Magpie 的 **Agents** 页面一键改写本机其他沙箱应用的配置文件时，可能会遇到 `permission denied` 权限拒绝提示。可根据使用习惯选择以下任一接入方式：
 
-  1. **方式一：零跨应用权限接入（推荐）**
-     - 保持两个应用完全沙箱隔离，不修改任何目录权限；
-     - 在 Magpie 控制台创建一个网关密钥，再到 Hermes Web 工作台中将模型 Provider 的 Base URL 填写为 `http://127.0.0.1:3425/v1`（或 NAS 局域网地址）并填入该网关密钥即可。
+1. **方式一：通过网关地址零权限接入（推荐）**
+   - 保持各应用完全沙箱隔离，不改动任何系统目录权限；
+   - 在 Magpie 控制台创建一个网关密钥，再到目标智能体的模型设置中将 Provider 的 Base URL 填写为 `http://127.0.0.1:3425/v1`（本机）或 NAS 局域网地址并填入该网关密钥即可。
 
-  2. **方式二：授予最小范围双向 POSIX ACL（支持在 Magpie 中一键切换 Hermes 模型）**
-     - Magpie 修改配置时会采用「在同目录创建临时文件 + 原子 `rename` 覆盖」的方式，因此除了访问 ACL，**必须同时设置默认 ACL（`-d`）**，确保改写后 Hermes 自身依然拥有读写权。
-     - 在飞牛 NAS 的 SSH 终端中执行（自动识别两个应用的实际包用户名，按需将 `/vol1` 替换为你的实际存储卷）：
-       ```bash
-       HERMES_DIR=/vol1/@appdata/com.hermes.agent
-       MAGPIE_DIR=/vol1/@appdata/com.magpie.app
-       HERMES_USER=$(stat -c '%U' "$HERMES_DIR/home")
-       MAGPIE_USER=$(stat -c '%U' "$MAGPIE_DIR")
+2. **方式二：授予最小范围双向 POSIX ACL（支持在 Magpie 中一键切换本机智能体模型）**
+   - Magpie 改写配置文件时会采用「在同目录创建临时文件 + 原子 `rename` 覆盖」的方式，因此除了访问 ACL，**必须同时设置默认 ACL（`-d`）**，确保改写后原智能体自身依然拥有读写权。
+   - 在飞牛 NAS 的 SSH 终端中，按目标应用的实际数据目录执行（示例变量请替换为目标智能体的真实路径）：
+     ```bash
+     TARGET_APP_DIR=/vol1/@appdata/<目标智能体应用ID>
+     TARGET_CFG_DIR="$TARGET_APP_DIR/<配置所在目录>"
+     MAGPIE_DIR=/vol1/@appdata/com.magpie.app
+     TARGET_USER=$(stat -c '%U' "$TARGET_CFG_DIR")
+     MAGPIE_USER=$(stat -c '%U' "$MAGPIE_DIR")
 
-       # 允许 Magpie 遍历上层目录，并对 home 及 config.yaml 授予双向读写与默认继承 ACL
-       sudo setfacl -m "u:${MAGPIE_USER}:x" "$HERMES_DIR"
-       sudo setfacl -m "u:${MAGPIE_USER}:rwx,u:${HERMES_USER}:rwx" "$HERMES_DIR/home"
-       sudo setfacl -d -m "u:${MAGPIE_USER}:rwX,u:${HERMES_USER}:rwX" "$HERMES_DIR/home"
-       sudo setfacl -m "u:${MAGPIE_USER}:rw,u:${HERMES_USER}:rw" "$HERMES_DIR/home/config.yaml"
-       # 若使用 Hermes 多 Profile，可一并授权 profiles 目录
-       [ -d "$HERMES_DIR/home/profiles" ] && sudo setfacl -R -m "u:${MAGPIE_USER}:rwX,u:${HERMES_USER}:rwX" -d -m "u:${MAGPIE_USER}:rwX,u:${HERMES_USER}:rwX" "$HERMES_DIR/home/profiles"
-       ```
-     - 如日后想撤销授权，可执行 `sudo setfacl -b "$HERMES_DIR/home" "$HERMES_DIR/home/config.yaml"` 恢复完全隔离。
+     # 允许 Magpie 遍历上层目录，并对配置目录及文件授予双向读写与默认继承 ACL
+     sudo setfacl -m "u:${MAGPIE_USER}:x" "$TARGET_APP_DIR"
+     sudo setfacl -R -m "u:${MAGPIE_USER}:rwX,u:${TARGET_USER}:rwX" "$TARGET_CFG_DIR"
+     sudo setfacl -R -d -m "u:${MAGPIE_USER}:rwX,u:${TARGET_USER}:rwX" "$TARGET_CFG_DIR"
+     ```
+   - 如日后想撤销授权，可执行 `sudo setfacl -R -b "$TARGET_CFG_DIR"` 恢复完全隔离。
 
 ### 局域网访问
 

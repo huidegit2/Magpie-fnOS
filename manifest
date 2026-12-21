@@ -1,7 +1,7 @@
 appname               = com.magpie.app
 version               = 0.1.7038
 display_name          = Magpie
-desc                  = <p><b>Magpie</b>：统一的 AI Agent 模型管理与多账号网关（飞牛 fnOS 原生版，无需 Docker）。内置经 Ed25519 + SHA-256 双重验签的上游纯净无头内核，完整支持应用内官方在线更新并自动保留飞牛外层适配。</p><p><b>端口与访问</b><br>Web 控制台默认端口 <code>3430</code>，首次打开需输入安装向导设置的登录密钥（以 <code>0600</code> 私有权限保存，不写入桌面链接）；AI 网关默认端口 <code>3425</code>，默认开启局域网访问，远程调用需使用网关密钥。</p><p><b>智能体接入与 Hermes 权限说明</b><br>默认自动排除 fnOS <code>/usr/sbin/zed</code> 系统守护进程误报，并自动探测飞牛版 Hermes Agent。由于飞牛各原生应用以独立非 root 沙箱账号隔离运行，若在 Magpie 中一键设置 Hermes 路由时提示 <code>permission denied</code>：<br>1. <b>零权限接入（推荐）</b>：直接在 Hermes 或其他智能体中将 Provider 地址填为 <code>http://127.0.0.1:3425/v1</code>（或 NAS 局域网地址）并填入 Magpie 网关密钥；<br>2. <b>一键路由联动</b>：如需由 Magpie 直接读写 Hermes 的 <code>config.yaml</code>，请参考项目 README 在 NAS SSH 中为 <code>/vol1/@appdata/com.hermes.agent/home</code> 配置双向 POSIX 默认 ACL 授权。</p>
+desc                  = <p><b>Magpie</b>：统一的 AI Agent 模型管理与多账号网关（飞牛 fnOS 原生版，无需 Docker）。内置经 Ed25519 + SHA-256 双重验签的上游纯净无头内核，完整支持应用内官方在线更新并自动保留飞牛外层适配。</p><p><b>端口与访问</b><br>Web 控制台默认端口 <code>3430</code>，首次打开需输入安装向导设置的登录密钥（以 <code>0600</code> 私有权限保存，不写入桌面链接）；AI 网关默认端口 <code>3425</code>，默认开启局域网访问，远程调用需使用网关密钥。</p><p><b>智能体接入与权限说明</b><br>默认自动排除 fnOS <code>/usr/sbin/zed</code> 系统守护进程误报。由于飞牛各原生应用以独立非 root 沙箱账号隔离运行，若在 Magpie 中一键接管本机其他智能体配置时提示 <code>permission denied</code>：<br>1. <b>零权限接入（推荐）</b>：直接在目标智能体中将模型 Provider 地址填为 <code>http://127.0.0.1:3425/v1</code>（或 NAS 局域网地址）并填入 Magpie 网关密钥；<br>2. <b>一键路由联动</b>：如需由 Magpie 直接读写目标智能体的配置文件，请参考项目 README 在 NAS SSH 中为目标配置目录授予双向 POSIX 默认 ACL 授权。</p>
 changelog             = 同步上游 Magpie v0.1.7038：修复了 ChatGPT API 账户因返回引用调用者原话的 400 响应而被停用的问题；您现在可以右键单击模型芯片，将模型添加到路由组。
 platform              = arm
 source                = thirdparty
