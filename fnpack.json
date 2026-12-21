@@ -28,7 +28,25 @@
       "install_type": "",
       "is_docker": false,
       "service_port": "3430",
-      "releases": {}
+      "releases": {
+        "0.1.7036": {
+          "changelog": "**新功能**\n*会话*\n- 会话使用情况现在会统计 WorkBuddy、WorkBuddy AI 和 CodeBuddy Code 的提示、回复、工具和技能。\n\n**改进**\n*供应商*\n- WorkBuddy 现在要求 mover 版本 0.2.80 或更高版本。\n\n**错误修复**\n*供应商*\n- 当 relay 的 Codex 条目未列出任何推理级别时，Codex 推理级别会保留。",
+          "updated_at": "2026-12-21T09:58:08Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7036/com.magpie.app-arm64.fpk",
+              "sha256": "d715ed25a5496fb5d5fa23ba5e0dfb56ac6513c8d3d99311ceffe9264a4b5f38",
+              "size": 44756151
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7036/com.magpie.app-x86_64.fpk",
+              "sha256": "d70939c16ba90ea03692620b58d37cc8bcde5e22f98122b9dda18b5473aa1ee9",
+              "size": 48362354
+            }
+          }
+        }
+      }
     }
   }
 }
