@@ -1,0 +1,47 @@
+#!/bin/bash
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd); . "$SCRIPT_DIR/common"
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+APP_DIR="${TRIM_APPDEST:-$(cd "$SCRIPT_DIR/.." && pwd)/app}"; VAR_DIR="${TRIM_PKGVAR:-/tmp/com.magpie.app}"
+ENV_FILE="$VAR_DIR/magpie.env"; PID_FILE="$VAR_DIR/magpie.pid"; LOG_FILE="$VAR_DIR/magpie.log"; WEB_PID_FILE="$VAR_DIR/magpie-web.pid"
+RUN_BIN="$VAR_DIR/bin/magpie"
+prepare() {
+ mkdir -p "$VAR_DIR/bin" "$VAR_DIR/home" "$VAR_DIR/config" "$VAR_DIR/data" "$VAR_DIR/cache" "$VAR_DIR/state" "$VAR_DIR/tmp" || return 1
+ chmod 700 "$VAR_DIR" "$VAR_DIR/bin" "$VAR_DIR/home" "$VAR_DIR/config" "$VAR_DIR/data" "$VAR_DIR/cache" "$VAR_DIR/state" "$VAR_DIR/tmp" || return 1
+ magpie_sync_runtime_binary "$APP_DIR" "$VAR_DIR" || return 1
+ KEY=$(magpie_read_setting MAGPIE_WEB_KEY "$ENV_FILE") || return 1; PORT=$(magpie_read_setting MAGPIE_WEB_PORT "$ENV_FILE") || PORT=3430
+ magpie_valid_key "$KEY" && magpie_valid_port "$PORT" || return 1; chmod 600 "$ENV_FILE" || return 1
+ export HOME="$VAR_DIR/home" USERPROFILE="$VAR_DIR/home" XDG_CONFIG_HOME="$VAR_DIR/config" XDG_DATA_HOME="$VAR_DIR/data" XDG_CACHE_HOME="$VAR_DIR/cache" XDG_STATE_HOME="$VAR_DIR/state" TMPDIR="$VAR_DIR/tmp" TRIM_APPDEST="$APP_DIR" MAGPIE_NO_STATS=1
+ unset MAGPIE_ADDR
+ local hermes_home hermes_bin_dir
+ MAGPIE_PATH="/usr/local/bin:/usr/bin:/bin"
+ if hermes_home=$(magpie_detect_hermes_home); then
+  export HERMES_HOME="$hermes_home"
+  if hermes_bin_dir=$(magpie_hermes_bin_dir "$hermes_home" "$VAR_DIR"); then
+   MAGPIE_PATH="$hermes_bin_dir:$MAGPIE_PATH"
+  fi
+ else
+  rm -f -- "$VAR_DIR/shims/hermes" 2>/dev/null || true
+ fi
+ export MAGPIE_ZED_BIN="$(magpie_resolve_zed_bin)"
+}
+alive() { case "$1" in ''|*[!0-9]*) return 1;; esac; [ "$1" -gt 1 ] && kill -0 "$1" 2>/dev/null; }
+managed_alive() { alive "$1" && [ -n "$2" ] && [ -r "/proc/$1/environ" ] && tr '\000' '\n' < "/proc/$1/environ" | grep -Fqx "MAGPIE_FNOS_RUN_ID=$2"; }
+legacy_alive() { local p="$1" expected_app expected_run actual args; alive "$p" && [ -r "/proc/$p/cmdline" ] && [ -e "/proc/$p/exe" ] || return 1; expected_app=$(readlink -f -- "$APP_DIR/bin/magpie" 2>/dev/null || true); expected_run=$(readlink -f -- "$RUN_BIN" 2>/dev/null || true); actual=$(readlink -- "/proc/$p/exe") || return 1; [ -n "$actual" ] || return 1; case "$actual" in "${expected_app:-/__none__}"|"${expected_app:-/__none__} (deleted)"|"${expected_run:-/__none__}"|"${expected_run:-/__none__} (deleted)") ;; *) return 1;; esac; args=$(tr '\000' '\n' < "/proc/$p/cmdline"); (printf '%s\n' "$args" | grep -Fqx "$APP_DIR/bin/magpie" || printf '%s\n' "$args" | grep -Fqx "$RUN_BIN") && printf '%s\n' "$args" | grep -Fqx serve && printf '%s\n' "$args" | grep -Eq '^--web=0\.0\.0\.0:[0-9]+$'; }
+stop_logger() { local p id; [ -f "$WEB_PID_FILE" ] || return 0; p=$(sed -n '2p' "$WEB_PID_FILE" 2>/dev/null || true); id=$(sed -n '3p' "$WEB_PID_FILE" 2>/dev/null || true); if [ -n "$p" ] && [ -r "/proc/$p/environ" ] && tr '\000' '\n' < "/proc/$p/environ" | grep -Fqx "MAGPIE_FNOS_RUN_ID=$id"; then kill "$p" 2>/dev/null || true; fi; }
+stop_legacy() { local p n=0; p=$(sed -n '1p' "$PID_FILE" 2>/dev/null || true); if legacy_alive "$p"; then kill -TERM "$p" 2>/dev/null || true; while legacy_alive "$p" && [ $n -lt 15 ]; do sleep 1; n=$((n+1)); done; legacy_alive "$p" && kill -KILL "$p" 2>/dev/null || true; fi; }
+start_app() {
+ prepare || { magpie_fail 'Magpie Web 配置缺失或无效，请在应用中心重新配置端口与登录密钥'; return 1; }; local old id logger pid n
+ old=$(sed -n '1p' "$PID_FILE" 2>/dev/null || true); id=$(sed -n '3p' "$WEB_PID_FILE" 2>/dev/null || true); if managed_alive "$old" "$id"; then echo 'Magpie 已在运行中'; return 0; fi
+ old=$(sed -n '1p' "$PID_FILE" 2>/dev/null || true); legacy_alive "$old" && stop_legacy; [ -x "$RUN_BIN" ] || { magpie_fail '未找到可执行的 Magpie 程序文件'; return 1; }
+ if [ -f "$LOG_FILE" ] && [ "$(wc -c < "$LOG_FILE")" -gt 5242880 ]; then mv -f -- "$LOG_FILE" "$LOG_FILE.1" || true; fi
+ (umask 077 && : >> "$LOG_FILE") && chmod 600 "$LOG_FILE" || return 1
+ [ ! -e "$VAR_DIR/magpie-log.pipe" ] || [ -p "$VAR_DIR/magpie-log.pipe" ] || rm -f -- "$VAR_DIR/magpie-log.pipe"; [ -p "$VAR_DIR/magpie-log.pipe" ] || (umask 077 && mkfifo "$VAR_DIR/magpie-log.pipe") || return 1; chmod 600 "$VAR_DIR/magpie-log.pipe" || return 1
+ stop_logger; rm -f -- "$PID_FILE" "$WEB_PID_FILE"; id=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n'); [ ${#id} -eq 32 ] || return 1
+ MAGPIE_FNOS_RUN_ID="$id" nohup sed -u -E 's#([?&]k=)[^&[:space:]]+#\1[REDACTED]#g' < "$VAR_DIR/magpie-log.pipe" >> "$LOG_FILE" 2>&1 & logger=$!
+ PATH="$MAGPIE_PATH" MAGPIE_FNOS_RUN_ID="$id" MAGPIE_WEB_KEY="$KEY" nohup "$RUN_BIN" serve "--web=0.0.0.0:$PORT" > "$VAR_DIR/magpie-log.pipe" 2>&1 < /dev/null & pid=$!
+ (umask 077; printf '%s\n%s\n%s\n' "$pid" "$logger" "$id" > "$WEB_PID_FILE"; printf '%s\n' "$pid" > "$PID_FILE")
+ for n in 1 2 3 4 5; do sleep 1; if ! managed_alive "$pid" "$id"; then stop_logger; rm -f -- "$PID_FILE" "$WEB_PID_FILE"; magpie_fail "Magpie 启动后异常退出，请检查端口 $PORT 是否被占用或查看日志 $LOG_FILE"; return 1; fi; done; echo 'Magpie 启动成功'
+}
+stop_app() { local pid id n=0; pid=$(sed -n '1p' "$WEB_PID_FILE" 2>/dev/null || true); id=$(sed -n '3p' "$WEB_PID_FILE" 2>/dev/null || true); if [ -n "$id" ] && managed_alive "$pid" "$id"; then kill -TERM "$pid" 2>/dev/null || true; while managed_alive "$pid" "$id" && [ $n -lt 15 ]; do sleep 1; n=$((n+1)); done; managed_alive "$pid" "$id" && kill -KILL "$pid" 2>/dev/null || true; else stop_legacy; fi; stop_logger; rm -f -- "$VAR_DIR/magpie-log.pipe" "$PID_FILE" "$WEB_PID_FILE"; echo 'Magpie 已停止'; }
+status_app() { local pid id; pid=$(sed -n '1p' "$WEB_PID_FILE" 2>/dev/null || true); id=$(sed -n '3p' "$WEB_PID_FILE" 2>/dev/null || true); if [ -n "$id" ] && managed_alive "$pid" "$id"; then echo running; return 0; fi; pid=$(sed -n '1p' "$PID_FILE" 2>/dev/null || true); if legacy_alive "$pid"; then echo running; return 0; fi; echo stopped; return 3; }
+case "${1:-}" in start) start_app;; stop) stop_app;; status) status_app;; uninstall) stop_app;; *) echo 'Usage: main {start|stop|status}' >&2; exit 1;; esac

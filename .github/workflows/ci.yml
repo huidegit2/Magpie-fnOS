@@ -1,0 +1,58 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Shell, Wizard, FnDepot & Lifecycle Checks
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Shell syntax checks
+        run: |
+          set -euo pipefail
+          for f in cmd/* app/apply-config.sh scripts/build.sh tests/test_lifecycle.sh; do
+            [ -f "$f" ] && bash -n "$f"
+          done
+
+      - name: Wizard JSON, regex, LF & FnDepot V2 checks
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+
+          root = pathlib.Path(".")
+          for rel in (
+              "wizard/install", "wizard/upgrade", "wizard/config", "wizard/uninstall",
+              "config/privilege", "config/resource", "app/ui/config", "fnpack.json",
+          ):
+              raw = (root / rel).read_bytes()
+              assert b"\r" not in raw, f"{rel} has CRLF"
+              assert not raw.startswith(b"\xef\xbb\xbf"), f"{rel} has UTF-8 BOM"
+              json.loads(raw.decode("utf-8"))
+
+          for wname, allow_empty in (("wizard/install", False), ("wizard/upgrade", True), ("wizard/config", True)):
+              data = json.loads((root / wname).read_text(encoding="utf-8"))
+              items = {it["field"]: it for step in data for it in step["items"] if "field" in it}
+              port_pat = next(r["pattern"] for r in items["wizard_port"]["rules"] if "pattern" in r)
+              key_pat = next(r["pattern"] for r in items["wizard_web_key"]["rules"] if "pattern" in r)
+              for ok in ("1024", "3430", "18430", "65535"):
+                  assert re.fullmatch(port_pat, ok), f"{wname} port regex rejected {ok}"
+              for bad in ("0", "80", "1023", "65536", "99999", "03430", "abc"):
+                  assert not re.fullmatch(port_pat, bad), f"{wname} port regex accepted {bad}"
+              assert bool(re.fullmatch(port_pat, "")) == allow_empty
+              assert bool(re.fullmatch(key_pat, "")) == allow_empty
+          print("All JSON, regex, and encoding checks passed!")
+          PY
+          python3 scripts/update_fnpack_json.py --validate-only
+
+      - name: Run Linux lifecycle and service tests
+        run: bash tests/test_lifecycle.sh

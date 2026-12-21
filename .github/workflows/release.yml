@@ -1,0 +1,223 @@
+name: Build and Release FPK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_call:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.1.7036)"
+        required: true
+        type: string
+      ref:
+        description: "Git ref or SHA to build"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Build and verify only without publishing GitHub Release"
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "指定版本号（留空则读取 manifest 中的版本）"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "仅构建与验证，不发布 GitHub Release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: magpie-fpk-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build ARM64 & x86_64 FPKs and Publish Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: meta
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          REQ="$REQUESTED_VERSION"
+          if [ -z "$REQ" ] && [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
+            REQ="${GITHUB_REF#refs/tags/v}"
+          fi
+          if [ -z "$REQ" ]; then
+            REQ="$(awk -F= '$1 ~ /^version[[:space:]]*$/ {gsub(/[[:space:]]/, "", $2); print $2; exit}' manifest)"
+          fi
+          REQ="${REQ#v}"
+          if ! [[ "$REQ" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid version: $REQ" >&2
+            exit 1
+          fi
+          echo "version=$REQ" >> "$GITHUB_OUTPUT"
+          echo "Building Magpie fnOS v$REQ"
+
+      - name: Run lifecycle tests
+        run: bash tests/test_lifecycle.sh
+
+      - name: Prepare optional fnOS developer signing certificate
+        id: sign-prep
+        env:
+          KEY_CONTENT: ${{ secrets.FNPACK_KEY }}
+          CERT_CONTENT: ${{ secrets.FNPACK_CERT }}
+        run: |
+          if [ -n "$KEY_CONTENT" ] && [ -n "$CERT_CONTENT" ]; then
+            mkdir -p /tmp/fnpack-sign
+            chmod 700 /tmp/fnpack-sign
+            printf '%s\n' "$KEY_CONTENT" > /tmp/fnpack-sign/developer.key
+            printf '%s\n' "$CERT_CONTENT" > /tmp/fnpack-sign/developer.crt
+            chmod 600 /tmp/fnpack-sign/developer.key /tmp/fnpack-sign/developer.crt
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Developer signing certificate loaded."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "FNPACK_KEY / FNPACK_CERT not configured; building unsigned (--nosign) FPK."
+          fi
+
+      - name: Build ARM64 and x86_64 FPKs
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAGPIE_BUILD_CACHE: ${{ runner.temp }}/magpie-build-cache
+        run: |
+          set -euo pipefail
+          mkdir -p "$MAGPIE_BUILD_CACHE"
+          if [ "${{ steps.sign-prep.outputs.signed }}" = "true" ]; then
+            export FNPACK_KEY=/tmp/fnpack-sign/developer.key
+            export FNPACK_CERT=/tmp/fnpack-sign/developer.crt
+          fi
+          bash ./scripts/build.sh arm
+          bash ./scripts/build.sh x86
+
+      - name: Live E2E check on verified upstream Linux x86_64 binary
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          MAGPIE_BUILD_CACHE: ${{ runner.temp }}/magpie-build-cache
+        run: |
+          set -euo pipefail
+          BIN="$MAGPIE_BUILD_CACHE/v${VERSION}/magpie-cli-linux-amd64"
+          TMP=$(mktemp -d)
+          trap 'rm -rf -- "$TMP"' EXIT
+          mkdir -p "$TMP/home" "$TMP/config" "$TMP/data" "$TMP/cache" "$TMP/state" "$TMP/appdata/com.hermes.agent/home" "$TMP/fakebin"
+          printf 'model:\n  default: test-model\n' > "$TMP/appdata/com.hermes.agent/home/config.yaml"
+          printf '#!/bin/sh\nexit 0\n' > "$TMP/fakebin/zed"
+          chmod 755 "$TMP/fakebin/zed"
+          cp "$BIN" "$TMP/magpie"
+          chmod 755 "$TMP/magpie"
+          [[ "$("$TMP/magpie" --version)" == "magpie ${VERSION}" ]]
+          . ./cmd/common
+          export MAGPIE_FNOS_APPDATA_ROOTS="$TMP/appdata"
+          unset HERMES_HOME MAGPIE_ZED_BIN
+          H_HOME=$(magpie_detect_hermes_home)
+          H_BIN_DIR=$(magpie_hermes_bin_dir "$H_HOME" "$TMP")
+          Z_BIN=$(magpie_resolve_zed_bin)
+          OUT=$(env -i \
+            PATH="$H_BIN_DIR:$TMP/fakebin:/usr/local/bin:/usr/bin:/bin" \
+            HOME="$TMP/home" \
+            XDG_CONFIG_HOME="$TMP/config" \
+            XDG_DATA_HOME="$TMP/data" \
+            XDG_CACHE_HOME="$TMP/cache" \
+            XDG_STATE_HOME="$TMP/state" \
+            HERMES_HOME="$H_HOME" \
+            MAGPIE_ZED_BIN="$Z_BIN" \
+            "$TMP/magpie" agents)
+          printf '%s\n' "$OUT" | grep -E 'Hermes Agent|Zed'
+          printf '%s\n' "$OUT" | grep -q 'Hermes Agent.*test-model'
+          printf '%s\n' "$OUT" | grep -q 'Zed.*not detected'
+          echo "Real upstream binary E2E check passed for v${VERSION}!"
+
+      - name: Generate SHA256SUMS.txt and release notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          SIGNED: ${{ steps.sign-prep.outputs.signed }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum com.magpie.app-arm64.fpk com.magpie.app-x86_64.fpk > SHA256SUMS.txt)
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          python3 scripts/extract_release_notes.py \
+            --version "$VERSION" \
+            --arm-fpk dist/com.magpie.app-arm64.fpk \
+            --x86-fpk dist/com.magpie.app-x86_64.fpk \
+            --signed "$SIGNED" \
+            --changelog-out dist/fnpack-changelog.txt \
+            --out dist/RELEASE_NOTES.md
+
+      - name: Publish GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/com.magpie.app-arm64.fpk \
+              dist/com.magpie.app-x86_64.fpk \
+              dist/SHA256SUMS.txt \
+              --clobber
+            gh release edit "$TAG" \
+              --title "Magpie for fnOS ${TAG}" \
+              --notes-file dist/RELEASE_NOTES.md
+          else
+            gh release create "$TAG" \
+              dist/com.magpie.app-arm64.fpk \
+              dist/com.magpie.app-x86_64.fpk \
+              dist/SHA256SUMS.txt \
+              --title "Magpie for fnOS ${TAG}" \
+              --notes-file dist/RELEASE_NOTES.md
+          fi
+
+      - name: Update FnDepot V2 fnpack.json on main
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          python3 scripts/update_fnpack_json.py \
+            --version "$VERSION" \
+            --arm-fpk dist/com.magpie.app-arm64.fpk \
+            --x86-fpk dist/com.magpie.app-x86_64.fpk \
+            --changelog-file dist/fnpack-changelog.txt
+          python3 scripts/update_fnpack_json.py --validate-only
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fnpack.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update fnpack.json for v${VERSION} [skip ci]"
+            git push origin main
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: magpie-fnos-fpk-v${{ steps.meta.outputs.version }}
+          path: |
+            dist/com.magpie.app-arm64.fpk
+            dist/com.magpie.app-x86_64.fpk
+            dist/SHA256SUMS.txt
+            dist/RELEASE_NOTES.md
+          retention-days: 14

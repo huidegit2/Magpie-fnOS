@@ -1,0 +1,315 @@
+#!/bin/bash
+
+magpie_fail() {
+    local message="$1"
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then printf '%s\n' "$message" > "$TRIM_TEMP_LOGFILE" 2>/dev/null || true; fi
+    printf '%s\n' "$message" >&2
+    return 1
+}
+magpie_warn() {
+    local message="$1"
+    printf 'WARNING: %s\n' "$message" >&2
+}
+magpie_valid_port() { case "$1" in ''|*[!0-9]*) return 1;; 0*) return 1;; esac; [ "${#1}" -le 5 ] && [ "$1" -ge 1024 ] && [ "$1" -le 65535 ]; }
+magpie_valid_key() { case "$1" in ''|*[!A-Za-z0-9._~-]*) return 1;; esac; [ "${#1}" -ge 16 ] && [ "${#1}" -le 128 ]; }
+magpie_read_setting() { local name="$1" file="$2"; [ -r "$file" ] || return 1; sed -n -e "s/^${name}=//p" "$file" | head -n 1; }
+magpie_read_ui_port() { local config="$1" port count; [ -f "$config" ] || return 1; count=$(grep -Ec '^[[:space:]]*"port"[[:space:]]*:' "$config") || return 1; [ "$count" -eq 1 ] || return 1; port=$(sed -n -E 's/^[[:space:]]*"port"[[:space:]]*:[[:space:]]*"([0-9]+)".*$/\1/p' "$config"); magpie_valid_port "$port" || return 1; printf '%s\n' "$port"; }
+magpie_new_key() { local key; key=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n') || return 1; magpie_valid_key "$key" || return 1; printf '%s\n' "$key"; }
+magpie_prepare_ui_config() { local config="$1" port="$2" count; [ -f "$config" ] || return 1; count=$(grep -Ec '^[[:space:]]*"port"[[:space:]]*:' "$config") || return 1; [ "$count" -eq 1 ] || return 1; grep -Eq '^[[:space:]]*"port"[[:space:]]*:[[:space:]]*"(\$\{wizard_port\}|[0-9]+)"' "$config" || return 1; sed -E 's/^([[:space:]]*"port"[[:space:]]*:[[:space:]]*")(\$\{wizard_port\}|[0-9]+)(".*)$/\1'"$port"'\3/' "$config"; }
+
+magpie_run_user() {
+    local user
+    user=$(printenv TRIM_USERNAME 2>/dev/null || true)
+    [ -n "$user" ] || user=Magpie
+    printf '%s\n' "$user"
+}
+
+magpie_run_group() {
+    local group user
+    user=$(magpie_run_user)
+    group=$(printenv TRIM_GROUPNAME 2>/dev/null || true)
+    [ -n "$group" ] || group="$user"
+    printf '%s\n' "$group"
+}
+
+magpie_binary_version() {
+    local bin="$1" out token
+    [ -x "$bin" ] || return 1
+    out=$("$bin" --version 2>/dev/null | head -n 1) || return 1
+    for token in $out; do
+        token="${token#v}"
+        case "$token" in
+            [0-9]*)
+                if printf '%s\n' "$token" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
+                    printf '%s\n' "$token"
+                    return 0
+                fi
+                ;;
+        esac
+    done
+    return 1
+}
+
+magpie_version_gt() {
+    local a="$1" b="$2" i=0 len va vb
+    local -a pa pb
+    IFS='.' read -r -a pa <<< "$a"
+    IFS='.' read -r -a pb <<< "$b"
+    len=${#pa[@]}
+    [ "${#pb[@]}" -gt "$len" ] && len=${#pb[@]}
+    while [ "$i" -lt "$len" ]; do
+        va="${pa[$i]:-0}"
+        vb="${pb[$i]:-0}"
+        if [ "$((10#$va))" -gt "$((10#$vb))" ]; then
+            return 0
+        elif [ "$((10#$va))" -lt "$((10#$vb))" ]; then
+            return 1
+        fi
+        i=$((i + 1))
+    done
+    return 1
+}
+
+# Keep a writable runtime binary in $TRIM_PKGVAR/bin/magpie so stock upstream
+# Magpie can self-update online as the fnOS package user without modifying the
+# read-only application directory or being downgraded on restart.
+magpie_sync_runtime_binary() {
+    local app_dir="$1" var_dir="$2" pkg_bin run_bin need_copy=0 pkg_ver run_ver tmp user group
+    pkg_bin="$app_dir/bin/magpie"
+    run_bin="$var_dir/bin/magpie"
+    [ -x "$pkg_bin" ] || return 1
+    mkdir -p "$var_dir/bin" || return 1
+    chmod 700 "$var_dir/bin" || return 1
+    user=$(magpie_run_user)
+    group=$(magpie_run_group)
+    if [ ! -x "$run_bin" ]; then
+        need_copy=1
+    else
+        pkg_ver=$(magpie_binary_version "$pkg_bin" || true)
+        run_ver=$(magpie_binary_version "$run_bin" || true)
+        if [ -z "$run_ver" ]; then
+            need_copy=1
+        elif [ -n "$pkg_ver" ] && magpie_version_gt "$pkg_ver" "$run_ver"; then
+            need_copy=1
+        fi
+    fi
+    if [ "$need_copy" -eq 1 ]; then
+        tmp=$(mktemp "$var_dir/bin/.magpie.XXXXXX") || return 1
+        if ! cp -- "$pkg_bin" "$tmp" || ! chmod 755 "$tmp"; then
+            rm -f -- "$tmp"
+            return 1
+        fi
+        if [ "$(id -u)" -eq 0 ] && id -u "$user" >/dev/null 2>&1; then
+            chown "$user:$group" "$var_dir/bin" "$tmp" || { rm -f -- "$tmp"; return 1; }
+        fi
+        mv -f -- "$tmp" "$run_bin" || { rm -f -- "$tmp"; return 1; }
+    elif [ "$(id -u)" -eq 0 ] && id -u "$user" >/dev/null 2>&1; then
+        chown "$user:$group" "$var_dir/bin" "$run_bin" || return 1
+    fi
+}
+
+magpie_hermes_candidate_dir() {
+    local app_path="$1" marker
+    if [ -d "$app_path/home" ]; then
+        for marker in config.yaml .env state.db installs; do
+            if [ -e "$app_path/home/$marker" ]; then
+                printf '%s\n' "$app_path/home"
+                return 0
+            fi
+        done
+    fi
+    if [ -d "$app_path/userhome/.hermes" ]; then
+        for marker in config.yaml state.db; do
+            if [ -e "$app_path/userhome/.hermes/$marker" ]; then
+                printf '%s\n' "$app_path/userhome/.hermes"
+                return 0
+            fi
+        done
+    fi
+    return 1
+}
+
+# Detect Hermes Agent installed in fnOS native appdata so upstream Magpie picks
+# it up via HERMES_HOME even after online self-updates.
+magpie_detect_hermes_home() {
+    if [ -n "${HERMES_HOME:-}" ]; then
+        printf '%s\n' "$HERMES_HOME"
+        return 0
+    fi
+    local -a roots=()
+    local root entry base lower found seen_roots=":"
+    if [ -n "${MAGPIE_FNOS_APPDATA_ROOTS:-}" ]; then
+        local raw="$MAGPIE_FNOS_APPDATA_ROOTS" part
+        local IFS=':'
+        for part in $raw; do
+            [ -n "$part" ] || continue
+            roots+=("$part")
+        done
+    else
+        [ -d /vol1/@appdata ] && roots+=("/vol1/@appdata")
+        for root in /vol*/@appdata; do
+            [ -d "$root" ] || continue
+            [ "$root" = "/vol1/@appdata" ] && continue
+            roots+=("$root")
+        done
+    fi
+    for root in "${roots[@]}"; do
+        root="${root%/}"
+        [ -d "$root" ] || continue
+        case "$seen_roots" in *":$root:"*) continue;; esac
+        seen_roots="${seen_roots}${root}:"
+        if [ -d "$root/com.hermes.agent" ] && [ ! -L "$root/com.hermes.agent" ]; then
+            if found=$(magpie_hermes_candidate_dir "$root/com.hermes.agent"); then
+                printf '%s\n' "$found"
+                return 0
+            fi
+        fi
+        for entry in "$root"/*; do
+            [ -d "$entry" ] && [ ! -L "$entry" ] || continue
+            base=$(basename "$entry")
+            [ "$base" = "com.hermes.agent" ] && continue
+            lower=$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')
+            case "$lower" in
+                *hermes*)
+                    if found=$(magpie_hermes_candidate_dir "$entry"); then
+                        printf '%s\n' "$found"
+                        return 0
+                    fi
+                    ;;
+            esac
+        done
+    done
+    return 1
+}
+
+# Locate the fnOS Hermes CLI binary directory (or create a safe fallback shim
+# only when a real Hermes config.yaml exists) so upstream Magpie does not mark
+# an active fnOS Hermes installation as "CLI not found".
+magpie_hermes_bin_dir() {
+    local hermes_home="$1" var_dir="$2" app_var cand
+    case "$hermes_home" in
+        */userhome/.hermes) app_var=$(dirname "$(dirname "$hermes_home")");;
+        *) app_var=$(dirname "$hermes_home");;
+    esac
+    for cand in \
+        "$app_var/hermes-agent/.hermes/bin" \
+        "$app_var/hermes-agent/venv/bin" \
+        "$app_var/userhome/.local/bin" \
+        "$app_var/home/tools/bin"
+    do
+        if [ -x "$cand/hermes" ]; then
+            rm -f -- "$var_dir/shims/hermes" 2>/dev/null || true
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    done
+    if [ -f "$hermes_home/config.yaml" ]; then
+        mkdir -p "$var_dir/shims" || return 1
+        chmod 700 "$var_dir/shims" || return 1
+        cat > "$var_dir/shims/hermes" <<'SH'
+#!/bin/sh
+echo "hermes (fnOS)"
+SH
+        chmod 755 "$var_dir/shims/hermes" || return 1
+        printf '%s\n' "$var_dir/shims"
+        return 0
+    fi
+    return 1
+}
+
+# Prevent stock upstream Magpie from mistaking fnOS's ZFS daemon (/usr/sbin/zed)
+# for the Zed editor while still allowing a real Zed editor binary if installed.
+magpie_resolve_zed_bin() {
+    if [ -n "${MAGPIE_ZED_BIN:-}" ]; then
+        printf '%s\n' "$MAGPIE_ZED_BIN"
+        return 0
+    fi
+    local candidate resolved
+    for candidate in /usr/local/bin/zed /usr/bin/zed /bin/zed; do
+        if [ -x "$candidate" ]; then
+            resolved=$(readlink -f -- "$candidate" 2>/dev/null || printf '%s' "$candidate")
+            case "$resolved" in
+                /usr/sbin/zed|/sbin/zed) continue;;
+            esac
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    printf '%s\n' '/nonexistent/zed'
+}
+
+magpie_apply_settings() {
+    local directory="$1" app_dir="$2" key="$3" port="$4" st ut sb ub had=0 mode
+    mkdir -p "$directory" || return 1; chmod 700 "$directory" || return 1; umask 077
+    st=$(mktemp "$directory/.magpie.env.XXXXXX") || return 1
+    printf 'MAGPIE_WEB_KEY=%s\nMAGPIE_WEB_PORT=%s\n' "$key" "$port" > "$st" && chmod 600 "$st" || { rm -f -- "$st"; return 1; }
+    ut=$(mktemp "$(dirname "$app_dir/ui/config")/.config.XXXXXX") || { rm -f -- "$st"; return 1; }
+    ub=$(mktemp "$(dirname "$app_dir/ui/config")/.config.backup.XXXXXX") || { rm -f -- "$st" "$ut"; return 1; }
+    sb=$(mktemp "$directory/.magpie.env.backup.XXXXXX") || { rm -f -- "$st" "$ut" "$ub"; return 1; }
+    mode=$(stat -c '%a' "$app_dir/ui/config" 2>/dev/null || echo 644)
+    if [ -f "$directory/magpie.env" ]; then had=1; cp -- "$directory/magpie.env" "$sb" || return 1; chmod 600 "$sb" || return 1; fi
+    cp -p -- "$app_dir/ui/config" "$ub" || return 1
+    magpie_prepare_ui_config "$app_dir/ui/config" "$port" > "$ut" || return 1
+    chmod "$mode" "$ut" && mv -f -- "$st" "$directory/magpie.env" || return 1
+    if ! mv -f -- "$ut" "$app_dir/ui/config"; then if [ "$had" -eq 1 ]; then mv -f -- "$sb" "$directory/magpie.env"; else rm -f -- "$directory/magpie.env"; fi; mv -f -- "$ub" "$app_dir/ui/config"; rm -f -- "$st" "$sb" "$ub"; return 1; fi
+    rm -f -- "$sb" "$ub"
+    local user group
+    user=$(magpie_run_user)
+    group=$(magpie_run_group)
+    if [ "$(id -u)" -eq 0 ]; then chown "$user:$group" "$directory" "$directory/magpie.env" || return 1; fi
+}
+
+magpie_run_as_package() {
+    local var_dir="$1" user group
+    shift
+    user=$(magpie_run_user)
+    group=$(magpie_run_group)
+    if [ "$(id -u)" -eq 0 ] && [ "$(id -un)" != "$user" ]; then
+        setpriv --reuid="$user" --regid="$group" --init-groups -- env HOME="$var_dir/home" USERPROFILE="$var_dir/home" XDG_CONFIG_HOME="$var_dir/config" XDG_DATA_HOME="$var_dir/data" XDG_CACHE_HOME="$var_dir/cache" XDG_STATE_HOME="$var_dir/state" "$@"
+    else
+        env HOME="$var_dir/home" USERPROFILE="$var_dir/home" XDG_CONFIG_HOME="$var_dir/config" XDG_DATA_HOME="$var_dir/data" XDG_CACHE_HOME="$var_dir/cache" XDG_STATE_HOME="$var_dir/state" "$@"
+    fi
+}
+
+magpie_has_explicit_lan_setting() {
+    local f
+    for f in "$1/data/settings.json" "$1/config/magpie/settings.json"; do
+        [ -f "$f" ] && grep -Eq '"lan"[[:space:]]*:' "$f" && return 0
+    done
+    return 1
+}
+
+magpie_apply_package_policy() {
+    local app_dir="$1" var_dir="$2" user group init_lan=0 init_online_update=0 run_bin
+    user=$(magpie_run_user)
+    group=$(magpie_run_group)
+    unset MAGPIE_ADDR
+    magpie_sync_runtime_binary "$app_dir" "$var_dir" || return 1
+    run_bin="$var_dir/bin/magpie"
+    if [ ! -f "$var_dir/fnos-package-policy-v1" ]; then magpie_has_explicit_lan_setting "$var_dir" || init_lan=1; fi
+    if [ ! -f "$var_dir/fnos-online-update-v1" ]; then init_online_update=1; fi
+    if [ "$init_online_update" -eq 1 ]; then
+        magpie_run_as_package "$var_dir" "$run_bin" settings set noAutoUpdate off || return 1
+    fi
+    if [ "$init_lan" -eq 1 ]; then
+        magpie_run_as_package "$var_dir" "$run_bin" lan on || return 1
+    fi
+    if [ ! -f "$var_dir/fnos-package-policy-v1" ]; then
+        (umask 077; printf 'initialized\n' > "$var_dir/fnos-package-policy-v1") || return 1
+        if [ "$(id -u)" -eq 0 ] && id -u "$user" >/dev/null 2>&1; then chown "$user:$group" "$var_dir/fnos-package-policy-v1" || return 1; fi
+    fi
+    if [ ! -f "$var_dir/fnos-online-update-v1" ]; then
+        (umask 077; printf 'enabled\n' > "$var_dir/fnos-online-update-v1") || return 1
+        if [ "$(id -u)" -eq 0 ] && id -u "$user" >/dev/null 2>&1; then chown "$user:$group" "$var_dir/fnos-online-update-v1" || return 1; fi
+    fi
+    local hermes_home
+    if hermes_home=$(magpie_detect_hermes_home); then
+        local config="$hermes_home/config.yaml"
+        if [ -f "$config" ] && [ "$(id -u)" -eq 0 ] && command -v setpriv >/dev/null 2>&1 && id -u "$user" >/dev/null 2>&1; then
+            if ! setpriv --reuid="$user" --regid="$group" --init-groups -- test -r "$config"; then
+                magpie_warn "已检测到 Hermes 配置 ($config)，但包用户 $user 暂无读取权限；如需在 Magpie 中管理 Hermes，请为 $user 授予目录遍历与读取权限。"
+            fi
+        fi
+    fi
+    return 0
+}

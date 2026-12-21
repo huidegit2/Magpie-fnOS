@@ -1,0 +1,105 @@
+name: Sync Upstream Magpie
+
+on:
+  schedule:
+    # 每隔 6 小时自动检查上游 yetone/magpie-releases 新版本并打包发布
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "指定同步的上游版本 Tag（例如 v0.1.7036；留空自动检查最新稳定版）"
+        required: false
+        default: ""
+        type: string
+      force:
+        description: "即使版本相同也强制重新同步并触发打包发布"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: magpie-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      version: ${{ steps.sync.outputs.version }}
+      ref: ${{ steps.commit.outputs.ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check and sync upstream release
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_TAG: ${{ inputs.tag }}
+          FORCE_SYNC: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          ARGS=()
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            ARGS+=(--skip-existing-tag)
+          fi
+          if [ -n "$UPSTREAM_TAG" ]; then
+            if ! [[ "$UPSTREAM_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Invalid upstream tag: $UPSTREAM_TAG" >&2
+              exit 1
+            fi
+            ARGS+=(--tag "$UPSTREAM_TAG")
+          fi
+          if [ "$FORCE_SYNC" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          python3 scripts/sync_upstream.py "${ARGS[@]}"
+
+      - name: Run lifecycle tests before pushing tag
+        if: steps.sync.outputs.changed == 'true'
+        run: bash tests/test_lifecycle.sh
+
+      - name: Commit, tag, and push upstream sync
+        id: commit
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          FORCE_SYNC: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          VER="${{ steps.sync.outputs.version }}"
+          TAG="v${VER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest CHANGELOG.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync upstream Magpie ${TAG} [skip ci]"
+            git push origin main
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            if [ "$FORCE_SYNC" = "true" ]; then
+              echo "Tag ${TAG} already exists; proceeding with force release on main HEAD"
+              echo "ref=refs/heads/main" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Remote tag ${TAG} already exists; refusing to move it" >&2
+            exit 1
+          fi
+          git tag "$TAG"
+          git push origin "refs/tags/${TAG}"
+          echo "ref=refs/tags/${TAG}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      version: ${{ needs.sync.outputs.version }}
+      ref: ${{ needs.sync.outputs.ref }}
+      dry_run: false
+    secrets: inherit

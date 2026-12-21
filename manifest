@@ -1,0 +1,14 @@
+appname               = com.magpie.app
+version               = 0.1.7036
+display_name          = Magpie
+desc                  = <p><b>Magpie</b> AI Agent 模型管理与网关。内置纯净上游内核，支持应用内在线更新，同时自动识别飞牛应用目录中的 Hermes Agent、排除 Zed 误报并保持局域网访问与 Web 控制台设置。</p><p>Web 控制台默认端口为 3430，AI 网关默认端口为 3425。局域网访问默认开启，远程调用需使用网关密钥。</p>
+changelog             = 同步上游 Magpie v0.1.7036：会话使用情况现在会统计 WorkBuddy、WorkBuddy AI 和 CodeBuddy Code 的提示、回复、工具和技能；WorkBuddy 现在要求 mover 版本 0.2.80 或更高版本；当 relay 的 Codex 条目未列出任何推理级别时，Codex 推理级别会保留。
+platform              = arm
+source                = thirdparty
+maintainer            = huidegit2
+distributor           = huidegit2
+os_min_version        = 1.2.1200
+desktop_uidir         = ui
+desktop_applaunchname = com.magpie.app.Application
+service_port          = 3430
+checkport             = false

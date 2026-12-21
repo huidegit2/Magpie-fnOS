@@ -1,0 +1,6 @@
+dist/
+.cache/
+__pycache__/
+*.pyc
+*.fpk
+.DS_Store

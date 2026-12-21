@@ -1,0 +1,17 @@
+{
+  ".url": {
+    "com.magpie.app.Application": {
+      "title": "Magpie",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "3430",
+      "url": "/",
+      "allUsers": false,
+      "control": {
+        "accessPerm": "editable",
+        "fullScreen": true
+      }
+    }
+  }
+}

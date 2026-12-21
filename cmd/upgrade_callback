@@ -1,0 +1,13 @@
+#!/bin/bash
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd); . "$SCRIPT_DIR/common"
+VAR_DIR="${TRIM_PKGVAR:-/tmp/com.magpie.app}"; ENV_FILE="$VAR_DIR/magpie.env"; APP_DIR="${TRIM_APPDEST:-$(cd "$SCRIPT_DIR/.." && pwd)/app}"
+key=$(magpie_read_setting MAGPIE_WEB_KEY "$ENV_FILE") || key=; port=$(magpie_read_setting MAGPIE_WEB_PORT "$ENV_FILE") || port=
+if [ -z "$key" ]; then key="${wizard_web_key:-}"; magpie_valid_key "$key" || { magpie_fail '旧版本未保存登录密钥，请在升级向导中输入 16–128 位新登录密钥'; exit 1; }; fi
+if [ -z "$port" ]; then port=$(magpie_read_ui_port "$APP_DIR/ui/config") || port=3430; fi
+[ -z "${wizard_port:-}" ] || port="$wizard_port"; [ -z "${wizard_web_key:-}" ] || key="$wizard_web_key"
+magpie_valid_port "$port" || { magpie_fail 'Web 控制台端口无效，请输入 1024–65535 之间的端口号'; exit 1; }
+magpie_valid_key "$key" || { magpie_fail '登录密钥格式无效，需为 16–128 位字母、数字或 . _ ~ - 字符'; exit 1; }
+magpie_apply_settings "$VAR_DIR" "$APP_DIR" "$key" "$port" || { magpie_fail '升级保存 Magpie Web 配置失败'; exit 1; }
+bash "$APP_DIR/apply-config.sh" || { magpie_fail '准备 Magpie 运行目录权限失败'; exit 1; }
+magpie_apply_package_policy "$APP_DIR" "$VAR_DIR" || { magpie_fail '应用 Magpie 升级策略失败'; exit 1; }

@@ -1,0 +1,54 @@
+[
+  {
+    "stepTitle": "Magpie Web 控制台设置",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "请设置 Magpie Web 控制台端口与登录密钥（Sign in 密钥）。首次打开 Magpie 时请输入此处设置的登录密钥；安装后可随时在「应用中心 → Magpie → 配置」中修改。"
+      },
+      {
+        "type": "text",
+        "field": "wizard_port",
+        "label": "Web 控制台端口",
+        "initValue": "3430",
+        "placeholder": "默认 3430（范围 1024–65535）",
+        "helpText": "用于访问 Magpie Web 控制台，如与现有服务冲突请修改为 1024–65535 之间的空闲端口（AI 网关默认端口为 3425）。",
+        "rules": [
+          {
+            "required": true,
+            "message": "请输入 Web 控制台端口"
+          },
+          {
+            "pattern": "^(102[4-9]|10[3-9][0-9]|1[1-9][0-9]{2}|[2-9][0-9]{3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+            "message": "请输入 1024–65535 之间的有效端口号"
+          }
+        ]
+      },
+      {
+        "type": "password",
+        "field": "wizard_web_key",
+        "label": "登录密钥（Sign in key）",
+        "placeholder": "请输入 16–128 位高强度密钥",
+        "helpText": "请使用仅自己知晓的独立密钥，将以 0600 私有权限保存在本机，不会出现在桌面快捷入口链接中。",
+        "rules": [
+          {
+            "required": true,
+            "message": "请输入登录密钥"
+          },
+          {
+            "min": 16,
+            "message": "登录密钥长度不能少于 16 个字符"
+          },
+          {
+            "max": 128,
+            "message": "登录密钥长度不能超过 128 个字符"
+          },
+          {
+            "pattern": "^[A-Za-z0-9._~-]+$",
+            "message": "仅支持字母、数字以及 . _ ~ - 字符"
+          }
+        ]
+      }
+    ]
+  }
+]
