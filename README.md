@@ -103,10 +103,37 @@
 
 ## 智能体联动与局域网说明
 
-### Hermes Agent 识别与目录权限
+### Hermes Agent 识别与跨应用权限说明
 
 - 启动脚本会自动扫描 `/vol*/@appdata` 下的 `com.hermes.agent`（或名称含 `hermes` 且存在 `config.yaml` / `state.db` 等标记的目录），自动注入 `HERMES_HOME` 并关联其 CLI 路径。
-- 如果 Hermes Agent 的数据目录权限设为仅其自身包用户可读，Magpie 运行用户无法读取 `config.yaml` 时会在日志中给出中文提示（不影响 Magpie 正常启动）；如需在 Magpie 中一键接管 Hermes，请为 Magpie 应用用户授予 Hermes 配置目录的遍历与读写权限（例如 ACL）。
+- 由于飞牛原生应用各自以独立非 root 包用户隔离运行（Hermes 的 `home` 目录默认 `0700`），如果直接在 Magpie 的 **Agents** 页面设置 Hermes 路由时遇到：
+  ```text
+  open /vol1/@appdata/com.hermes.agent/home/config.yaml: permission denied
+  ```
+  说明 Magpie 包用户尚未获得 Hermes 配置目录的读写权限，可按需选择以下任一方式接入：
+
+  1. **方式一：零跨应用权限接入（推荐）**
+     - 保持两个应用完全沙箱隔离，不修改任何目录权限；
+     - 在 Magpie 控制台创建一个网关密钥，再到 Hermes Web 工作台中将模型 Provider 的 Base URL 填写为 `http://127.0.0.1:3425/v1`（或 NAS 局域网地址）并填入该网关密钥即可。
+
+  2. **方式二：授予最小范围双向 POSIX ACL（支持在 Magpie 中一键切换 Hermes 模型）**
+     - Magpie 修改配置时会采用「在同目录创建临时文件 + 原子 `rename` 覆盖」的方式，因此除了访问 ACL，**必须同时设置默认 ACL（`-d`）**，确保改写后 Hermes 自身依然拥有读写权。
+     - 在飞牛 NAS 的 SSH 终端中执行（自动识别两个应用的实际包用户名，按需将 `/vol1` 替换为你的实际存储卷）：
+       ```bash
+       HERMES_DIR=/vol1/@appdata/com.hermes.agent
+       MAGPIE_DIR=/vol1/@appdata/com.magpie.app
+       HERMES_USER=$(stat -c '%U' "$HERMES_DIR/home")
+       MAGPIE_USER=$(stat -c '%U' "$MAGPIE_DIR")
+
+       # 允许 Magpie 遍历上层目录，并对 home 及 config.yaml 授予双向读写与默认继承 ACL
+       sudo setfacl -m "u:${MAGPIE_USER}:x" "$HERMES_DIR"
+       sudo setfacl -m "u:${MAGPIE_USER}:rwx,u:${HERMES_USER}:rwx" "$HERMES_DIR/home"
+       sudo setfacl -d -m "u:${MAGPIE_USER}:rwX,u:${HERMES_USER}:rwX" "$HERMES_DIR/home"
+       sudo setfacl -m "u:${MAGPIE_USER}:rw,u:${HERMES_USER}:rw" "$HERMES_DIR/home/config.yaml"
+       # 若使用 Hermes 多 Profile，可一并授权 profiles 目录
+       [ -d "$HERMES_DIR/home/profiles" ] && sudo setfacl -R -m "u:${MAGPIE_USER}:rwX,u:${HERMES_USER}:rwX" -d -m "u:${MAGPIE_USER}:rwX,u:${HERMES_USER}:rwX" "$HERMES_DIR/home/profiles"
+       ```
+     - 如日后想撤销授权，可执行 `sudo setfacl -b "$HERMES_DIR/home" "$HERMES_DIR/home/config.yaml"` 恢复完全隔离。
 
 ### 局域网访问
 
