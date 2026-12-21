@@ -62,6 +62,23 @@
               "size": 48365484
             }
           }
+        },
+        "0.1.7042": {
+          "changelog": "> 本次自动同步自 `v0.1.7038` 跨越至 `v0.1.7042`（汇总最近 4 个上游版本，最早含 `v0.1.7039`；完整记录见 [上游 Releases](https://github.com/yetone/magpie-releases/releases)）。\n\n### 上游 `v0.1.7042`\n\n**错误修复**\n*Agent*\n- 修复了代理重绘旋转指示器或使用光标/擦除序列时的 CLI 进度和输出显示。\n\n### 上游 `v0.1.7041`\n\n**错误修复**\n*资源库*\n- 在命令参数中保留服务器环境变量引用，而不是将其重写为 agent 环境语法。\n\n### 上游 `v0.1.7040`\n\n**改进**\n*Agent*\n- Magpie 现在在可用时使用提供程序的原生上下文压缩。\n\n### 上游 `v0.1.7039`\n\n**改进**\n*其他*\n- 网关现在会等待未完成的 Responses 函数调用完成，然后再运行封存和搜索，因此函数调用不会被中断。\n- Qoder 代理现在最多等待 10 分钟以获取首次响应和空闲流，之后超时。\n\n**性能改进**\n*其他*\n- 远程搜索和写入选择器现在快得多，目录加载也避免了在大型列表下变慢。\n\n**错误修复**\n*其他*\n- 修复了 Anthropic 思考预算令牌缺失的问题，并为提供程序请求保留了 ZCode 推理级别映射。\n- 网关不再将每个请求的架构错误计为格式拒绝。\n- 托盘面板路由行中过长的调用方标签现在会被截断，而不会溢出。",
+          "updated_at": "2026-12-21T20:33:39Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7042/com.magpie.app-arm64.fpk",
+              "sha256": "2c496f7f80cef484b1ef8d2742a5ca9f7757f3e6f9d2b311922caf6e442690ce",
+              "size": 44775658
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7042/com.magpie.app-x86_64.fpk",
+              "sha256": "8ca5c250ff8b1aa1946d69a56c0f40d1cd27fd91186bf4345f9a42854f28b11d",
+              "size": 48389668
+            }
+          }
         }
       }
     }
