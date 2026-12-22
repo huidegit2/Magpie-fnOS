@@ -2,6 +2,72 @@
 
 本文件由上游同步脚本自动维护，版本号与官方 [yetone/magpie](https://github.com/yetone/magpie) 保持一致。
 
+## v0.1.7120 (2026-12-22)
+
+> 本次自动同步自 `v0.1.7074` 跨越至 `v0.1.7120`（汇总最近 10 个上游版本，最早含 `v0.1.7111`；完整记录见 [上游 Releases](https://github.com/yetone/magpie-releases/releases)）。
+
+### 上游 `v0.1.7120`
+
+**错误修复**
+*路由*
+- 修复了网关，使 ~~~ 代码围栏在查找思考块结尾时被视为代码（plugins#2866）。
+
+### 上游 `v0.1.7119`
+
+**改进**
+*资源库*
+- 资料库中的技能表（包括从文件夹添加的技能）现在会显示技能自称的名称。
+
+### 上游 `v0.1.7118`
+
+**Improvements**
+*Plugins*
+- magpie now downloads Bun 1.5.0 first and requires at least Bun 1.5.0.
+
+### 上游 `v0.1.7117`
+
+**改进**
+*插件*
+- 插件请求钩子现在会接收其包声明的网关超时。
+
+### 上游 `v0.1.7116`
+
+**新功能**
+*资源库*
+- 技能现在可以命名其仓库中调用的其他技能。
+
+### 上游 `v0.1.7115`
+
+**改进**
+- 调整了自动翻译检查，忽略捆绑的 Mermaid 库。
+- 调整了自动设置比较检查，跳过 vendor 资源文件夹。
+
+### 上游 `v0.1.7114`
+
+**Improvements**
+*Other*
+- The contributor card on the site now shows a magpie on a plum branch under the moon.
+
+**Performance Improvements**
+*Sessions*
+- Session calls are sorted more efficiently.
+
+### 上游 `v0.1.7113`
+
+**改进**
+*插件*
+- 页面上的插件面板现在在其卡片内视觉上内嵌。
+
+### 上游 `v0.1.7112`
+
+**改进**
+*供应商*
+- 提供商余额检查现在会在提供商返回速率限制（429）错误后放缓一天，并且每个提供商可以自定义检查频率。
+
+### 上游 `v0.1.7111`
+
+无显著面向用户的更改。
+
 ## v0.1.7074 (2026-12-22)
 
 > 本次自动同步自 `v0.1.7042` 跨越至 `v0.1.7074`（汇总最近 10 个上游版本，最早含 `v0.1.7065`；完整记录见 [上游 Releases](https://github.com/yetone/magpie-releases/releases)）。
