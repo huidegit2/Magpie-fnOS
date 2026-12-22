@@ -96,6 +96,23 @@
               "size": 48485599
             }
           }
+        },
+        "0.1.7120": {
+          "changelog": "> 本次自动同步自 `v0.1.7074` 跨越至 `v0.1.7120`（汇总最近 10 个上游版本，最早含 `v0.1.7111`；完整记录见 [上游 Releases](https://github.com/yetone/magpie-releases/releases)）。\n\n### 上游 `v0.1.7120`\n\n**错误修复**\n*路由*\n- 修复了网关，使 ~~~ 代码围栏在查找思考块结尾时被视为代码（plugins#2866）。\n\n### 上游 `v0.1.7119`\n\n**改进**\n*资源库*\n- 资料库中的技能表（包括从文件夹添加的技能）现在会显示技能自称的名称。\n\n### 上游 `v0.1.7118`\n\n**Improvements**\n*Plugins*\n- magpie now downloads Bun 1.5.0 first and requires at least Bun 1.5.0.\n\n### 上游 `v0.1.7117`\n\n**改进**\n*插件*\n- 插件请求钩子现在会接收其包声明的网关超时。\n\n### 上游 `v0.1.7116`\n\n**新功能**\n*资源库*\n- 技能现在可以命名其仓库中调用的其他技能。\n\n### 上游 `v0.1.7115`\n\n**改进**\n- 调整了自动翻译检查，忽略捆绑的 Mermaid 库。\n- 调整了自动设置比较检查，跳过 vendor 资源文件夹。\n\n### 上游 `v0.1.7114`\n\n**Improvements**\n*Other*\n- The contributor card on the site now shows a magpie on a plum branch under the moon.\n\n**Performance Improvements**\n*Sessions*\n- Session calls are sorted more efficiently.\n\n### 上游 `v0.1.7113`\n\n**改进**\n*插件*\n- 页面上的插件面板现在在其卡片内视觉上内嵌。\n\n### 上游 `v0.1.7112`\n\n**改进**\n*供应商*\n- 提供商余额检查现在会在提供商返回速率限制（429）错误后放缓一天，并且每个提供商可以自定义检查频率。\n\n### 上游 `v0.1.7111`\n\n无显著面向用户的更改。",
+          "updated_at": "2026-12-22T22:38:26Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7120/com.magpie.app-arm64.fpk",
+              "sha256": "cbb3924ab42671bb7319111d7f3cbf08d56a8e6d0c603523e728df67262f30f5",
+              "size": 45900870
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7120/com.magpie.app-x86_64.fpk",
+              "sha256": "0b545818c152769ae93bc27b74cc76e809fa3faa32d94d5c585a5271f06ce024",
+              "size": 49508363
+            }
+          }
         }
       }
     }
