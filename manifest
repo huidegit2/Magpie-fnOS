@@ -1,8 +1,8 @@
 appname               = com.magpie.app
-version               = 0.1.7217
+version               = 0.1.7298
 display_name          = Magpie
 desc                  = <p><b>Magpie — 统一的 AI 模型管理与多账号网关</b></p><p>Magpie 将多个模型服务、订阅账号和自定义 API 汇集到 NAS 上的本地网关。你可以在 Web 控制台管理账号、配置模型路由、查看用量和服务状态，并为不同设备分配访问密钥。</p><p>原生支持飞牛 fnOS 的 ARM64 和 x86_64 设备，无需 Docker。提供中文安装向导、自定义端口和应用内在线更新。</p><p>Web 控制台默认端口：3430<br>API 网关默认端口：3425。首次安装默认开启局域网共享，远程调用需使用网关密钥。</p>
-changelog             = 同步上游 Magpie v0.1.7217：新增了运行时边缘 API、artifact MCP 服务器、REPL 以及 artifact 的遥测功能；修复了 Open Design 的 -eco 模型（列为 deepseek-v4.1-flash）的提供商定价，使其正确定价，而不是导致崩溃（#8962）；全双工实时 WebSocket 语音通话现在支持插话和回退。
+changelog             = 同步上游 Magpie v0.1.7298：一个在未开启屏蔽的情况下启动的会话现在会在开启屏蔽后立即结束，并且不会再发送任何文字；代理的详情面板现在首次会滑动展开至完整高度（#6373，#6369）；以 '/' 开头的消息现在会按原样发送给 Claude，而不再被视为命令。
 platform              = arm
 source                = thirdparty
 maintainer            = huidegit2
