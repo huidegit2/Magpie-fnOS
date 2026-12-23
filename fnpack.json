@@ -113,6 +113,23 @@
               "size": 49508363
             }
           }
+        },
+        "0.1.7137": {
+          "changelog": "- Artifacts 现在支持共享，具备访问控制、评论、Remix、Open Graph/二维码、自托管分享站点和 Artifact 类型生态系统。\n- Artifacts 页面不能再自行授予桌面访问权限。\n- 新增 artifacts 端点、服务器、调用和桌面能力。\n- 会话统计信息现在会根据发生更改的文件进行更新。\n- 充值费率示例现在显示美元以匹配其成本。\n- 生成图像、视频、语音或向量的群组成员现在显示为就绪，而不是关闭。\n- 速率窗口现在用逗号分隔模型名称，并标明显示了多少个。\n- 当部分标签页被隐藏时，顶部标签页再次居中显示。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7137/CHANGELOG.md)",
+          "updated_at": "2026-12-23T03:05:46Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7137/com.magpie.app-arm64.fpk",
+              "sha256": "b7e865c450be861a76d766079e598e70b0170660b7541a71155bb06b3d137507",
+              "size": 46533240
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7137/com.magpie.app-x86_64.fpk",
+              "sha256": "dd5bbab6de2d181873773c2d5c1974c81e4b2172c7eb406eb562398e253cf228",
+              "size": 50238390
+            }
+          }
         }
       }
     }
