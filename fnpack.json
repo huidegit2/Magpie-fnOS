@@ -147,6 +147,23 @@
               "size": 52377143
             }
           }
+        },
+        "0.1.7298": {
+          "changelog": "- 一个在未开启屏蔽的情况下启动的会话现在会在开启屏蔽后立即结束，并且不会再发送任何文字。\n- 代理的详情面板现在首次会滑动展开至完整高度（#6373，#6369）。\n- 以 '/' 开头的消息现在会按原样发送给 Claude，而不再被视为命令。\n- ChatGPT 会话现在会在您输入任务时进行连接，因此您可以更快开始。\n- Amazon Bedrock 打开「每系最新」时，Claude Opus 5.5 会和 Opus 5.6 一起保留，不再被它顶替，因为 AWS 只向数据保留模式为 `aws_review` 或 `provider_data_share` 的账号提供 Opus 5.6。AWS 因为这项设置拒绝某个模型时，模型组会接着用下一个模型（#11158）。\n- 新增命令 `magpie route <route id>`：告诉你一条请求为什么发到了那里，列出各账号和密钥的尝试顺序、每次尝试的结果，以及时间花在哪一步（#10922）。\n- OpenAI 将于 2027-01-06 停用文字转语音模型，于 2027-02-26 停用转写模型。到了那天，或 OpenAI 答复某个模型已停用时，「自动」会跳过它们；「设置 › 模型」会写明你选中的模型哪天停用。你自己选的模型不会被改动 (#11242)。没有用真实的 OpenAI 密钥试过。\n- 页面里的语音通话会用观看者的语言说明为什么结束、失败，或为什么不能说话、听不到你：是谁结束的、麦克风没有打开、连接断开，或语音模型已被 OpenAI 停用。不会说话的实时模型会被跳过。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7298/CHANGELOG.md)",
+          "updated_at": "2026-12-23T23:09:23Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7298/com.magpie.app-arm64.fpk",
+              "sha256": "eb53f52151be07aa6db58d9393d57a6c295ed70685e937fb855ae5e90c30a81c",
+              "size": 51000808
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7298/com.magpie.app-x86_64.fpk",
+              "sha256": "8e35ad91f568fa57e4f5c15daacb6d6c9091d070646746a36c7d2fa6c2d36199",
+              "size": 54982706
+            }
+          }
         }
       }
     }
