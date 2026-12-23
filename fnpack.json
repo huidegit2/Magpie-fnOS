@@ -130,6 +130,23 @@
               "size": 50238390
             }
           }
+        },
+        "0.1.7217": {
+          "changelog": "- 新增了运行时边缘 API、artifact MCP 服务器、REPL 以及 artifact 的遥测功能。\n- 修复了 Open Design 的 -eco 模型（列为 deepseek-v4.1-flash）的提供商定价，使其正确定价，而不是导致崩溃（#8962）。\n- 全双工实时 WebSocket 语音通话现在支持插话和回退。\n- 页面端点代码现在在沙盒化的 Bun 环境中运行，具有受限的 fetch 和环境访问权限，而不是拥有完整的计算机访问权限。\n- 检查消费上限或供应商限额时要读用量日志的请求，现在共用同一次读取，而且只读新增的部分。还没有在 Windows 上实测。\n- 设了消费上限的密钥或供应商，离上限只差大约一次调用时，可能提前被拒绝，最长持续五分钟，因为有一次调用会被算两遍；不会多放行。这是测试中发现的，没有用户反馈过。\n- Artifact viewer 现在具有共享查看器外壳、共享示例和图形化访问管理器。\n- 站点卡片现在仅显示黑色或白色的冲压金属奖章。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7217/CHANGELOG.md)",
+          "updated_at": "2026-12-23T13:59:04Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7217/com.magpie.app-arm64.fpk",
+              "sha256": "5b39c3ecdca0427a751bfd0f773072a850c6375649687853873a96914a832bce",
+              "size": 48590525
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7217/com.magpie.app-x86_64.fpk",
+              "sha256": "6accac6d14ab547ecef0cb7815fa365ebdf69ba7d0cdb916c91e6d096666d3e8",
+              "size": 52377143
+            }
+          }
         }
       }
     }
