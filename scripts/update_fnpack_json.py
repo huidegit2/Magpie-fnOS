@@ -31,21 +31,15 @@ def base_document() -> dict:
             "name": "Magpie 飞牛应用源",
             "author": "huidegit2",
             "homepage": REPO_URL,
-            "description": "Magpie AI Agent 模型管理与网关 · 飞牛 fnOS 原生应用（FnDepot V2 外部应用源，自动同步上游官方版本）",
+            "description": "Magpie AI 模型管理与多账号网关 · 飞牛 fnOS 原生应用（FnDepot V2 外部应用源，自动同步上游官方版本）",
         },
         "apps": {
             APP_ID: {
                 "display_name": "Magpie",
                 "desc": (
-                    "Magpie 是一款统一的 AI Agent 模型管理与多账号网关，支持将多家模型订阅与中转池统一汇总到本地网关，供各类 AI 智能体与开发工具按需调用。\n\n"
-                    "【飞牛 fnOS 原生版特性】\n"
-                    "- 内置上游官方纯净无头内核（Ed25519 + SHA-256 双重验签），完整支持应用内官方在线更新；\n"
-                    "- 自动排除 fnOS 的 /usr/sbin/zed 系统守护进程误报，外层适配在在线更新后持久生效；\n"
-                    "- Web 控制台默认端口 3430（登录密钥以 0600 私有权限保存，不暴露于桌面链接）；AI 网关默认端口 3425，默认开启局域网访问，远程调用需使用网关密钥。\n\n"
-                    "【智能体接入与沙箱权限说明】\n"
-                    "因飞牛各原生应用以独立非 root 包用户隔离运行，若在 Magpie 中一键接管本机其他智能体配置提示 permission denied：\n"
-                    "1. 推荐直接采用零权限方式：在目标智能体中将 Provider 地址指向 http://127.0.0.1:3425/v1（或 NAS 局域网地址）并填入 Magpie 网关密钥；\n"
-                    "2. 如需由 Magpie 直接改写目标智能体配置文件，请按项目 README 指引在 NAS SSH 中配置双向 POSIX 默认 ACL 授权。"
+                    "Magpie 将多个模型服务、订阅账号和自定义 API 汇集到 NAS 上的本地网关。你可以在 Web 控制台管理账号、配置模型路由、查看用量和服务状态，并为不同设备分配访问密钥。\n\n"
+                    "原生支持飞牛 fnOS 的 ARM64 和 x86_64 设备，无需 Docker。提供中文安装向导、自定义端口和应用内在线更新。\n\n"
+                    "Web 控制台默认端口：3430。API 网关默认端口：3425。首次安装默认开启局域网共享，远程调用需使用网关密钥。"
                 ),
                 "platform": ["arm", "x86"],
                 "categories": ["AI赋能"],
@@ -74,14 +68,16 @@ def validate_v2(doc: dict) -> None:
     apps = doc.get("apps", {})
     assert APP_ID in apps, f"{APP_ID} missing from apps"
     app = apps[APP_ID]
-    assert set(app.get("platform", [])) <= {"all", "x86", "arm"}, "invalid platform values"
+    assert set(app.get("platform", [])) == {"x86", "arm"}, "invalid platform values"
     assert set(app.get("categories", [])) <= ALLOWED_CATEGORIES, "invalid FnDepot categories"
     assert app.get("run_as") == "package", "run_as must be package"
     assert app.get("is_docker") is False, "is_docker must be boolean false"
     for ver, rel in app.get("releases", {}).items():
         assert re.fullmatch(r"\d+\.\d+\.\d+", ver), f"invalid release key: {ver}"
         assert rel.get("updated_at"), f"missing updated_at for {ver}"
-        for arch, pkg in rel.get("packages", {}).items():
+        if set(rel.get("packages", {})) != {"arm", "x86"}:
+            raise ValueError(f"{ver}: both arm and x86 packages are required")
+        for arch, pkg in rel["packages"].items():
             assert arch in {"all", "x86", "arm"}, f"invalid arch: {arch}"
             assert pkg.get("download_url", "").startswith("https://"), f"invalid url for {ver}/{arch}"
             assert re.fullmatch(r"[0-9a-f]{64}", pkg.get("sha256", "")), f"invalid sha256 for {ver}/{arch}"
@@ -139,19 +135,37 @@ def main() -> None:
                 "sha256": x86_sha,
                 "size": x86_size,
             }
-        if not packages:
-            raise SystemExit("At least one of --arm-fpk or --x86-fpk is required when --version is given")
+        if set(packages) != {"arm", "x86"}:
+            raise SystemExit("Both --arm-fpk and --x86-fpk are required")
 
-        doc["apps"][APP_ID]["releases"][ver] = {
+        add_release(doc, ver, packages, changelog, args.os_min_version)
+
+    write_document(args.fnpack, doc)
+
+
+def add_release(doc, ver, packages, changelog, os_min_version="1.2.1200"):
+    releases = doc["apps"][APP_ID]["releases"]
+    if set(packages) != {"arm", "x86"}:
+        raise ValueError("Both architectures required")
+    old = releases.get(ver)
+    if old is not None:
+        for arch, pkg in old["packages"].items():
+            if pkg != packages.get(arch):
+                raise ValueError(f"Refusing to replace published package {ver}/{arch}")
+        old["packages"] = packages
+    else:
+        releases[ver] = {
             "changelog": changelog,
             "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "os_min_version": args.os_min_version,
+            "os_min_version": os_min_version,
             "packages": packages,
         }
 
+
+def write_document(path, doc):
     validate_v2(doc)
-    args.fnpack.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"Updated and validated {args.fnpack}")
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"Updated and validated {path}")
 
 
 if __name__ == "__main__":

@@ -46,13 +46,16 @@ jobs:
               key_pat = next(r["pattern"] for r in items["wizard_web_key"]["rules"] if "pattern" in r)
               for ok in ("1024", "3430", "18430", "65535"):
                   assert re.fullmatch(port_pat, ok), f"{wname} port regex rejected {ok}"
-              for bad in ("0", "80", "1023", "65536", "99999", "03430", "abc"):
+              for bad in ("0", "80", "1023", "3425", "65536", "99999", "03430", "abc"):
                   assert not re.fullmatch(port_pat, bad), f"{wname} port regex accepted {bad}"
               assert bool(re.fullmatch(port_pat, "")) == allow_empty
               assert bool(re.fullmatch(key_pat, "")) == allow_empty
           print("All JSON, regex, and encoding checks passed!")
           PY
           python3 scripts/update_fnpack_json.py --validate-only
+
+      - name: Release regression tests
+        run: python3 -m unittest discover -s tests
 
       - name: Run Linux lifecycle and service tests
         run: bash tests/test_lifecycle.sh

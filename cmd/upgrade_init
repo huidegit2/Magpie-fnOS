@@ -1,2 +1,14 @@
 #!/bin/bash
-exit 0
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd); . "$SCRIPT_DIR/common"
+VAR_DIR="${TRIM_PKGVAR:?}"; APP_DIR="${TRIM_APPDEST:?}"
+magpie_lock "$VAR_DIR" || exit 1
+# Capture a UI-only custom port before fnOS replaces the old application tree.
+if [ -z "$(magpie_read_setting MAGPIE_WEB_PORT "$VAR_DIR/magpie.env")" ] &&
+   [ -z "${wizard_port:-}" ] && [ -f "$APP_DIR/ui/config" ]; then
+    port=$(magpie_read_ui_port "$APP_DIR/ui/config") || {
+        magpie_fail '无法识别旧版 Web 端口，请在升级向导中指定端口'
+        exit 1
+    }
+    tmp=$(mktemp "$VAR_DIR/.upgrade-port.XXXXXX") || exit 1
+    printf '%s\n' "$port" > "$tmp" && mv -fT -- "$tmp" "$VAR_DIR/.upgrade-port" || exit 1
+fi

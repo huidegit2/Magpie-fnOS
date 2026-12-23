@@ -10,11 +10,6 @@ on:
         description: "Release version (e.g. 0.1.7036)"
         required: true
         type: string
-      ref:
-        description: "Git ref or SHA to build"
-        required: false
-        default: ""
-        type: string
       dry_run:
         description: "Build and verify only without publishing GitHub Release"
         required: false
@@ -23,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "指定版本号（留空则读取 manifest 中的版本）"
+        description: "发布已存在的版本标签（留空使用 main 的版本；构建预览不发布）"
         required: false
         default: ""
         type: string
@@ -49,7 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.ref }}
+          ref: main
           fetch-depth: 0
 
       - name: Resolve version
@@ -73,15 +68,43 @@ jobs:
           echo "version=$REQ" >> "$GITHUB_OUTPUT"
           echo "Building Magpie fnOS v$REQ"
 
-      - name: Run lifecycle tests
-        run: bash tests/test_lifecycle.sh
+      - name: Check existing assets and index
+        id: plan
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/release_state.py plan "$VERSION"
+
+      - name: Check out pinned package sources separately from release tooling
+        uses: actions/checkout@v4
+        with:
+          path: source
+          ref: ${{ inputs.dry_run && github.sha || format('refs/tags/v{0}', steps.meta.outputs.version) }}
+          persist-credentials: false
+
+      - name: Verify release source and run regression tests
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [[ "$DRY_RUN" != true ]]; then
+            test "$(awk -F' *= *' '$1=="version" {print $2}' source/manifest)" = "$VERSION"
+          fi
+          python3 -m unittest discover -s tests
+          bash source/tests/test_lifecycle.sh
 
       - name: Prepare optional fnOS developer signing certificate
+        if: ${{ inputs.dry_run || steps.plan.outputs.build == 'true' }}
+        working-directory: source
         id: sign-prep
         env:
           KEY_CONTENT: ${{ secrets.FNPACK_KEY }}
           CERT_CONTENT: ${{ secrets.FNPACK_CERT }}
         run: |
+          set -euo pipefail
+          umask 077
           if [ -n "$KEY_CONTENT" ] && [ -n "$CERT_CONTENT" ]; then
             mkdir -p /tmp/fnpack-sign
             chmod 700 /tmp/fnpack-sign
@@ -90,12 +113,17 @@ jobs:
             chmod 600 /tmp/fnpack-sign/developer.key /tmp/fnpack-sign/developer.crt
             echo "signed=true" >> "$GITHUB_OUTPUT"
             echo "Developer signing certificate loaded."
+          elif [ -n "$KEY_CONTENT$CERT_CONTENT" ]; then
+            echo 'Both signing settings must be configured together' >&2
+            exit 1
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "FNPACK_KEY / FNPACK_CERT not configured; building unsigned (--nosign) FPK."
           fi
 
       - name: Build ARM64 and x86_64 FPKs
+        if: ${{ inputs.dry_run || steps.plan.outputs.build == 'true' }}
+        working-directory: source
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -110,7 +138,13 @@ jobs:
           bash ./scripts/build.sh arm
           bash ./scripts/build.sh x86
 
+      - name: Remove temporary signing files
+        if: ${{ always() && steps.sign-prep.outcome != 'skipped' }}
+        run: rm -f -- /tmp/fnpack-sign/developer.key /tmp/fnpack-sign/developer.crt
+
       - name: Live E2E check on verified upstream Linux x86_64 binary
+        if: ${{ inputs.dry_run || steps.plan.outputs.build == 'true' }}
+        working-directory: source
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           MAGPIE_BUILD_CACHE: ${{ runner.temp }}/magpie-build-cache
@@ -148,6 +182,8 @@ jobs:
           echo "Real upstream binary E2E check passed for v${VERSION}!"
 
       - name: Generate SHA256SUMS.txt and release notes
+        if: ${{ inputs.dry_run || steps.plan.outputs.build == 'true' }}
+        working-directory: source
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           SIGNED: ${{ steps.sign-prep.outputs.signed }}
@@ -163,45 +199,24 @@ jobs:
             --changelog-out dist/fnpack-changelog.txt \
             --out dist/RELEASE_NOTES.md
 
-      - name: Publish GitHub Release
+      - name: Publish missing assets without replacing existing downloads
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          set -euo pipefail
-          TAG="v${VERSION}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" \
-              dist/com.magpie.app-arm64.fpk \
-              dist/com.magpie.app-x86_64.fpk \
-              dist/SHA256SUMS.txt \
-              --clobber
-            gh release edit "$TAG" \
-              --title "Magpie for fnOS ${TAG}" \
-              --notes-file dist/RELEASE_NOTES.md
-          else
-            gh release create "$TAG" \
-              dist/com.magpie.app-arm64.fpk \
-              dist/com.magpie.app-x86_64.fpk \
-              dist/SHA256SUMS.txt \
-              --title "Magpie for fnOS ${TAG}" \
-              --notes-file dist/RELEASE_NOTES.md
-          fi
+          mkdir -p source/dist
+          python3 scripts/release_state.py publish "$VERSION"
 
-      - name: Update FnDepot V2 fnpack.json on main
+      - name: Index verified GitHub assets on latest main
         if: ${{ !inputs.dry_run }}
         env:
           VERSION: ${{ steps.meta.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          git fetch origin main
-          git checkout -B main origin/main
-          python3 scripts/update_fnpack_json.py \
-            --version "$VERSION" \
-            --arm-fpk dist/com.magpie.app-arm64.fpk \
-            --x86-fpk dist/com.magpie.app-x86_64.fpk \
-            --changelog-file dist/fnpack-changelog.txt
+          git pull --ff-only origin main
+          python3 scripts/release_state.py index "$VERSION"
           python3 scripts/update_fnpack_json.py --validate-only
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -211,13 +226,14 @@ jobs:
             git push origin main
           fi
 
-      - name: Upload build artifacts
+      - name: Upload preview artifacts
+        if: ${{ inputs.dry_run }}
         uses: actions/upload-artifact@v4
         with:
           name: magpie-fnos-fpk-v${{ steps.meta.outputs.version }}
           path: |
-            dist/com.magpie.app-arm64.fpk
-            dist/com.magpie.app-x86_64.fpk
-            dist/SHA256SUMS.txt
-            dist/RELEASE_NOTES.md
+            source/dist/com.magpie.app-arm64.fpk
+            source/dist/com.magpie.app-x86_64.fpk
+            source/dist/SHA256SUMS.txt
+            source/dist/RELEASE_NOTES.md
           retention-days: 14

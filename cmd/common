@@ -10,7 +10,44 @@ magpie_warn() {
     local message="$1"
     printf 'WARNING: %s\n' "$message" >&2
 }
-magpie_valid_port() { case "$1" in ''|*[!0-9]*) return 1;; 0*) return 1;; esac; [ "${#1}" -le 5 ] && [ "$1" -ge 1024 ] && [ "$1" -le 65535 ]; }
+# Lock the data directory itself: no root-owned lock file left by callbacks.
+magpie_lock() {
+    umask 077
+    mkdir -p "$1" && exec 9<"$1" && flock -w 45 9 || {
+        magpie_fail '无法锁定运行目录，请等待其他操作完成后重试'
+        return 1
+    }
+}
+
+magpie_valid_port() {
+    case "$1" in ''|*[!0-9]*|0*|3425) return 1;; esac
+    [ "${#1}" -le 5 ] && [ "$1" -ge 1024 ] && [ "$1" -le 65535 ]
+}
+
+magpie_check_web_port() {
+    local port="$1" f gateway
+    magpie_valid_port "$port" || {
+        magpie_fail 'Web 端口需为 1024–65535 之间的数字，3425 为网关保留端口'
+        return 1
+    }
+    for f in "$2/data/settings.json" "$2/config/magpie/settings.json"; do
+        [ -f "$f" ] || continue
+        if command -v jq >/dev/null; then
+            gateway=$(jq -r '.port // 0' "$f") || return 1
+        elif command -v python3 >/dev/null; then
+            gateway=$(python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("port", 0))' < "$f") || return 1
+        else
+            # Stock Magpie writes the top-level port as a numeric field.
+            gateway=$(sed -nE 's/^[[:space:]]*[{]?[[:space:]]*"port"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$f") || return 1
+        fi
+        if [ "$gateway" = "$port" ]; then
+            magpie_fail "Web 端口 $port 与当前 API 网关端口相同，请选择其他端口"
+            return 1
+        fi
+        break
+    done
+    return 0
+}
 magpie_valid_key() { case "$1" in ''|*[!A-Za-z0-9._~-]*) return 1;; esac; [ "${#1}" -ge 16 ] && [ "${#1}" -le 128 ]; }
 magpie_read_setting() { local name="$1" file="$2"; [ -r "$file" ] || return 1; sed -n -e "s/^${name}=//p" "$file" | head -n 1; }
 magpie_read_ui_port() { local config="$1" port count; [ -f "$config" ] || return 1; count=$(grep -Ec '^[[:space:]]*"port"[[:space:]]*:' "$config") || return 1; [ "$count" -eq 1 ] || return 1; port=$(sed -n -E 's/^[[:space:]]*"port"[[:space:]]*:[[:space:]]*"([0-9]+)".*$/\1/p' "$config"); magpie_valid_port "$port" || return 1; printf '%s\n' "$port"; }
@@ -33,21 +70,11 @@ magpie_run_group() {
 }
 
 magpie_binary_version() {
-    local bin="$1" out token
+    local bin="$1" var_dir="$2" out
     [ -x "$bin" ] || return 1
-    out=$("$bin" --version 2>/dev/null | head -n 1) || return 1
-    for token in $out; do
-        token="${token#v}"
-        case "$token" in
-            [0-9]*)
-                if printf '%s\n' "$token" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
-                    printf '%s\n' "$token"
-                    return 0
-                fi
-                ;;
-        esac
-    done
-    return 1
+    out=$(magpie_run_as_package "$var_dir" timeout 10 "$bin" --version 2>/dev/null) || return 1
+    [[ "$out" =~ ^magpie[[:space:]]+v?([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$ ]] || return 1
+    printf '%s\n' "${BASH_REMATCH[1]}"
 }
 
 magpie_version_gt() {
@@ -82,16 +109,16 @@ magpie_sync_runtime_binary() {
     chmod 700 "$var_dir/bin" || return 1
     user=$(magpie_run_user)
     group=$(magpie_run_group)
-    if [ ! -x "$run_bin" ]; then
+    if [ ! -e "$run_bin" ]; then
         need_copy=1
-    else
-        pkg_ver=$(magpie_binary_version "$pkg_bin" || true)
-        run_ver=$(magpie_binary_version "$run_bin" || true)
-        if [ -z "$run_ver" ]; then
-            need_copy=1
-        elif [ -n "$pkg_ver" ] && magpie_version_gt "$pkg_ver" "$run_ver"; then
-            need_copy=1
-        fi
+    elif [ ! -x "$run_bin" ]; then
+        magpie_fail '运行副本不可执行，已保留原文件，请检查权限或从备份恢复'
+        return 1
+    elif ! pkg_ver=$(magpie_binary_version "$pkg_bin" "$var_dir") || ! run_ver=$(magpie_binary_version "$run_bin" "$var_dir"); then
+        magpie_warn '无法可靠比较 Magpie 版本，保留现有运行副本，不执行覆盖'
+        return 0
+    elif magpie_version_gt "$pkg_ver" "$run_ver"; then
+        need_copy=1
     fi
     if [ "$need_copy" -eq 1 ]; then
         tmp=$(mktemp "$var_dir/bin/.magpie.XXXXXX") || return 1
@@ -102,7 +129,14 @@ magpie_sync_runtime_binary() {
         if [ "$(id -u)" -eq 0 ] && id -u "$user" >/dev/null 2>&1; then
             chown "$user:$group" "$var_dir/bin" "$tmp" || { rm -f -- "$tmp"; return 1; }
         fi
-        mv -f -- "$tmp" "$run_bin" || { rm -f -- "$tmp"; return 1; }
+        if [ -f "$run_bin" ]; then
+            # Keep the last working inode until the next verified upgrade.
+            ln -- "$run_bin" "$tmp.previous" && mv -fT -- "$tmp.previous" "$run_bin.previous" || {
+                rm -f -- "$tmp" "$tmp.previous"
+                return 1
+            }
+        fi
+        mv -fT -- "$tmp" "$run_bin" || { rm -f -- "$tmp"; return 1; }
     elif [ "$(id -u)" -eq 0 ] && id -u "$user" >/dev/null 2>&1; then
         chown "$user:$group" "$var_dir/bin" "$run_bin" || return 1
     fi

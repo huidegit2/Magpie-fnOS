@@ -6,7 +6,13 @@ APP_DEST="$TEST_ROOT/app"
 PKG_VAR="$TEST_ROOT/var"
 APPDATA_ROOT="$TEST_ROOT/appdata"
 KEY='Lifecycle-Test-Key-0123456789._~-abcdefghijklmnopqrstuvwxyz'
-trap 'rm -rf -- "$TEST_ROOT"' EXIT
+cleanup() {
+    if [[ -f "$PKG_VAR/magpie-web.pid" ]]; then
+        bash "$ROOT/cmd/main" stop >/dev/null || true
+    fi
+    rm -rf -- "$TEST_ROOT"
+}
+trap cleanup EXIT
 
 mkdir -p "$APP_DEST/bin" "$APP_DEST/ui" "$PKG_VAR/data" "$APPDATA_ROOT/com.hermes.agent/home"
 cp "$ROOT/app/ui/config" "$APP_DEST/ui/config"
@@ -86,6 +92,26 @@ write_mock_magpie "$APP_DEST/bin/magpie" "0.1.8000"
 bash "$ROOT/cmd/upgrade_callback"
 [[ $("$PKG_VAR/bin/magpie" --version) == "magpie 0.1.8000" ]]
 
+[[ $("$PKG_VAR/bin/magpie.previous" --version) == 'magpie 0.1.7099' ]]
+
+# Preserve an unrecognized release suffix and a failed probe instead of downgrading.
+write_mock_magpie "$PKG_VAR/bin/magpie" '0.1.9000-stable'
+bash "$ROOT/cmd/upgrade_callback"
+[[ $("$PKG_VAR/bin/magpie" --version) == 'magpie 0.1.9000-stable' ]]
+printf '#!/bin/sh\nprintf "magpie 0.1.1000\\n"\nexit 1\n' > "$PKG_VAR/bin/magpie"
+cp "$PKG_VAR/bin/magpie" "$TEST_ROOT/before"
+bash "$ROOT/cmd/upgrade_callback"
+cmp "$TEST_ROOT/before" "$PKG_VAR/bin/magpie"
+write_mock_magpie "$PKG_VAR/bin/magpie" '0.1.9000'
+
+# Legacy installation has no saved port; replace the UI between callbacks.
+sed -i '/^MAGPIE_WEB_PORT=/d' "$PKG_VAR/magpie.env"
+bash "$ROOT/cmd/upgrade_init"
+cp "$ROOT/app/ui/config" "$APP_DEST/ui/config"
+bash "$ROOT/cmd/upgrade_callback"
+grep -Fxq 'MAGPIE_WEB_PORT=18431' "$PKG_VAR/magpie.env"
+[[ ! -e "$PKG_VAR/.upgrade-port" ]]
+
 # 5. Fresh install enables LAN and online updates, syncs binary, saves key/port.
 rm -rf "$PKG_VAR/bin" "$PKG_VAR/data/settings.json" "$PKG_VAR/fnos-package-policy-v1" "$PKG_VAR/fnos-online-update-v1"
 export wizard_port=18432 wizard_web_key='Fresh-Install-Key-0123456789._~-abcdefgh'
@@ -109,6 +135,16 @@ grep -Fxq 'MAGPIE_WEB_KEY=Fresh-Install-Key-0123456789._~-abcdefgh' "$PKG_VAR/ma
 grep -Fq '"port": "18433"' "$APP_DEST/ui/config"
 
 # 7. Validation rejects invalid ports and keys.
+printf '{"lan":true,"port":19451}\n' > "$PKG_VAR/data/settings.json"
+for callback in install upgrade config; do
+    for port in 3425 19451; do
+        if wizard_port="$port" wizard_web_key="$KEY" bash "$ROOT/cmd/${callback}_callback" 2>/dev/null; then
+            echo "unexpected Web/gateway conflict accepted by $callback" >&2
+            exit 1
+        fi
+    done
+    grep -Fxq 'MAGPIE_WEB_PORT=18433' "$PKG_VAR/magpie.env"
+done
 for bad_port in 0 80 1023 65536 abc; do
     if wizard_port="$bad_port" wizard_web_key="" bash "$ROOT/cmd/config_callback" 2>/dev/null; then
         echo "expected invalid port rejection: $bad_port" >&2
@@ -137,7 +173,28 @@ ZED_RESOLVED=$(magpie_resolve_zed_bin)
 # 9. On Linux with /proc, test full start/status/stop, 0600 log file, and runtime env vars!
 if [[ -r /proc/self/environ ]]; then
     write_mock_magpie "$PKG_VAR/bin/magpie" "0.1.8050"
-    bash "$ROOT/cmd/main" start
+    # Fail the second atomic rename after launch. No service or logger may survive.
+    mv() {
+        if [[ ${!#} == "$TRIM_PKGVAR/magpie-web.pid" ]]; then
+            cp "${@: -2:1}" "$TRIM_PKGVAR/failed-state"
+            return 1
+        fi
+        command mv "$@"
+    }
+    export -f mv
+    if bash "$ROOT/cmd/main" start 2>"$TEST_ROOT/failure.log"; then exit 1; fi
+    unset -f mv
+    mapfile -t failed < "$PKG_VAR/failed-state"
+    for child in "${failed[0]}" "${failed[1]}"; do
+        if kill -0 "$child" 2>/dev/null; then echo 'orphaned process' >&2; exit 1; fi
+    done
+    [[ ! -e "$PKG_VAR/magpie.pid" && ! -e "$PKG_VAR/magpie-web.pid" ]]
+
+    # Both starts must succeed, but only one may launch a service.
+    bash "$ROOT/cmd/main" start > "$TEST_ROOT/start1" & first=$!
+    bash "$ROOT/cmd/main" start > "$TEST_ROOT/start2" & second=$!
+    wait "$first"; wait "$second"
+    [[ $(grep -h -c '启动成功' "$TEST_ROOT/start1" "$TEST_ROOT/start2" | tr -d '\n') =~ ^(10|01)$ ]]
     [[ "$(bash "$ROOT/cmd/main" status)" == "running" ]]
     [[ "$(stat -c '%a' "$PKG_VAR/magpie.log")" == "600" ]]
     grep -Fxq "ENV_HERMES=$APPDATA_ROOT/com.hermes.agent/userhome/.hermes" "$ENV_DUMP"
@@ -160,4 +217,12 @@ if [[ -r /proc/self/environ ]]; then
     bash "$ROOT/cmd/main" stop
 fi
 
-echo 'fnOS lifecycle, wizard validation, online-update preservation, Hermes, Zed, LAN, and service tests passed'
+# Run a stream through the real logger without restarting between lines.
+truncate -s 5242879 "$PKG_VAR/magpie.log"
+printf '%s\n' 'GET /?k=private-one&foo=1&k=private-two HTTP/1.1' 'next line' | bash "$ROOT/cmd/main" log-stream
+[[ $(stat -c %s "$PKG_VAR/magpie.log.1") == 5242879 ]]
+[[ $(stat -c %a "$PKG_VAR/magpie.log") == 600 ]]
+grep -Fxq 'GET /?k=[REDACTED]&foo=1&k=[REDACTED] HTTP/1.1' "$PKG_VAR/magpie.log"
+grep -Fxq 'next line' "$PKG_VAR/magpie.log"
+
+echo 'fnOS lifecycle, migration, rollback, locking, log rotation and integration tests passed'

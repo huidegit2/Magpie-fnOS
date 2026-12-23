@@ -17,6 +17,16 @@ def extract_changelog_section(changelog_path: pathlib.Path, version: str) -> str
     return m.group(1).strip() if m else ""
 
 
+def summary(section: str, version: str) -> str:
+    bullets = [line for line in section.splitlines() if line.startswith("- ")]
+    if len(section) <= 1500 and len(bullets) <= 8:
+        return section
+    brief = "\n".join(bullets[:8]) or f"- 同步上游 Magpie v{version}。"
+    if len(brief) > 1400:
+        brief = brief[:1399] + "…"
+    return brief + f"\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v{version}/CHANGELOG.md)"
+
+
 def file_info(path: pathlib.Path) -> tuple[str, float]:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -40,6 +50,7 @@ def main() -> None:
     if not section:
         section = f"- 同步上游官方版本 [`yetone/magpie-releases@v{ver}`](https://github.com/yetone/magpie-releases/releases/tag/v{ver})。"
 
+    section = summary(section, ver)
     arm_sha, arm_mb = file_info(args.arm_fpk)
     x86_sha, x86_mb = file_info(args.x86_fpk)
     is_signed = str(args.signed).lower() == "true"
@@ -59,9 +70,8 @@ def main() -> None:
 
 ### 飞牛原生封装特性
 
-- **双轨无损更新**：运行时程序存放于可写数据目录 `$TRIM_PKGVAR/bin/magpie`，支持应用内官方在线更新；重启或覆盖安装旧版 `.fpk` 不会降级已更新版本。
-- **Zed 误报排除 & 局域网默认可用**：自动屏蔽 fnOS `/usr/sbin/zed` 守护进程误报；保持 `MAGPIE_ADDR` 未锁定，首次安装默认开启局域网共享。
-- **沙箱安全合规**：以非 root 应用包用户运行，Sign in 登录密钥以 `0600` 权限私有保存且不暴露于桌面入口 URL；支持通过本地/局域网网关零权限接入各类智能体，或按需以双向 POSIX ACL 授权本机智能体配置目录。
+- 通过中文安装向导设置控制台端口和登录密钥。Web 控制台默认端口 `3430`，API 网关默认端口 `3425`。
+- 支持应用内更新，升级 FPK 时保留已保存的设置。首次安装默认开启局域网共享，远程调用请使用网关密钥。
 
 ### 安装包与校验和
 

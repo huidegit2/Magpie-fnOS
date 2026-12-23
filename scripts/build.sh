@@ -33,6 +33,10 @@ VERSION="${VERSION:-$(awk -F= '$1 ~ /^version[[:space:]]*$/ {gsub(/[[:space:]]/,
 VERSION="${VERSION#v}"
 [ -n "$VERSION" ] || { echo "无法从 manifest 读取 version" >&2; exit 1; }
 
+if [[ -n "${FNPACK_KEY:-}${FNPACK_CERT:-}" && ( -z "${FNPACK_KEY:-}" || -z "${FNPACK_CERT:-}" ) ]]; then
+    echo '开发者证书和密钥必须同时配置，已取消构建。' >&2
+    exit 1
+fi
 FNPACK_VERSION="${FNPACK_VERSION:-1.3.4}"
 CACHE_ROOT="${MAGPIE_BUILD_CACHE:-$HOME/.cache/magpie-fnos-build}"
 RELEASE_CACHE="$CACHE_ROOT/v${VERSION}"

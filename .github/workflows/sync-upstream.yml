@@ -2,20 +2,15 @@ name: Sync Upstream Magpie
 
 on:
   schedule:
-    # 每隔 6 小时自动检查上游 yetone/magpie-releases 新版本并打包发布
-    - cron: "0 */6 * * *"
+    # Offset from the top-of-hour queue; GitHub may still delay a run.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       tag:
-        description: "指定同步的上游版本 Tag（例如 v0.1.7036；留空自动检查最新稳定版）"
+        description: "指定上游稳定版 Tag（留空检查最新版；优先补齐未完成的发布）"
         required: false
         default: ""
         type: string
-      force:
-        description: "即使版本相同也强制重新同步并触发打包发布"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -27,72 +22,51 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     outputs:
       changed: ${{ steps.sync.outputs.changed }}
       version: ${{ steps.sync.outputs.version }}
-      ref: ${{ steps.commit.outputs.ref }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
-      - name: Check and sync upstream release
+      - name: Check current publication before syncing upstream
         id: sync
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UPSTREAM_TAG: ${{ inputs.tag }}
-          FORCE_SYNC: ${{ inputs.force }}
         run: |
           set -euo pipefail
-          ARGS=()
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            ARGS+=(--skip-existing-tag)
+          if [[ -n "$UPSTREAM_TAG" && ! "$UPSTREAM_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Invalid upstream tag' >&2
+            exit 1
           fi
-          if [ -n "$UPSTREAM_TAG" ]; then
-            if ! [[ "$UPSTREAM_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "Invalid upstream tag: $UPSTREAM_TAG" >&2
-              exit 1
-            fi
-            ARGS+=(--tag "$UPSTREAM_TAG")
-          fi
-          if [ "$FORCE_SYNC" = "true" ]; then
-            ARGS+=(--force)
-          fi
-          python3 scripts/sync_upstream.py "${ARGS[@]}"
+          python3 scripts/sync_upstream.py --check-published --tag "$UPSTREAM_TAG"
 
-      - name: Run lifecycle tests before pushing tag
-        if: steps.sync.outputs.changed == 'true'
-        run: bash tests/test_lifecycle.sh
-
-      - name: Commit, tag, and push upstream sync
-        id: commit
+      - name: Test and pin release source
         if: steps.sync.outputs.changed == 'true'
         env:
-          FORCE_SYNC: ${{ inputs.force }}
+          VERSION: ${{ steps.sync.outputs.version }}
         run: |
           set -euo pipefail
-          VER="${{ steps.sync.outputs.version }}"
-          TAG="v${VER}"
+          TAG="v${VERSION}"
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            git diff --quiet -- manifest CHANGELOG.md || { echo 'Tag already exists for different source'; exit 1; }
+            echo "Resuming from existing $TAG"
+            exit 0
+          fi
+          python3 -m unittest discover -s tests
+          bash tests/test_lifecycle.sh
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add manifest CHANGELOG.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync upstream Magpie ${TAG} [skip ci]"
-            git push origin main
-          fi
-          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
-            if [ "$FORCE_SYNC" = "true" ]; then
-              echo "Tag ${TAG} already exists; proceeding with force release on main HEAD"
-              echo "ref=refs/heads/main" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Remote tag ${TAG} already exists; refusing to move it" >&2
-            exit 1
           fi
           git tag "$TAG"
-          git push origin "refs/tags/${TAG}"
-          echo "ref=refs/tags/${TAG}" >> "$GITHUB_OUTPUT"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
 
   release:
     needs: sync
@@ -100,6 +74,4 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       version: ${{ needs.sync.outputs.version }}
-      ref: ${{ needs.sync.outputs.ref }}
-      dry_run: false
     secrets: inherit
