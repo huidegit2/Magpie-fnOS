@@ -181,6 +181,23 @@
               "size": 55424947
             }
           }
+        },
+        "0.1.7454": {
+          "changelog": "- magpie 现已达到 Phase 23 对 Claude Artifacts 的完全对齐，新增定时循环、动态工作室、嵌入图片和手柄、UI 避让、通话结束行为、共享用户搜索，以及 Linux GTK3/4 拖放和 dock 图标。\n- binder 现在以全尺寸发牌，途中不再留下斑点。\n- 你现在可以与任何模型进行全双工对话。\n- 模型响应现在不带 Markdown 格式。\n- 双击折叠行现在会切换其展开/折叠状态，而不会选中任何文本。\n- 网关现在从最后一个请求读取长对话的调用和ID，从而减少负载。\n- Claude Code 直连 magpie 时，不会再在上下文只用到一半左右就自动压缩：magpie 的估算不再和供应商返回的真实计数加在一起。\n- 路由规则：一轮对话中途才经过 magpie，而组里还没有模型回答过这段会话时，现在收到的第一个请求就按规则判断，整轮沿用；agent 在一轮中途删减或压缩较早的消息，也不会让这一轮丢掉开始时的规则。感谢 LDS8852（#9707）。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7454/CHANGELOG.md)",
+          "updated_at": "2026-12-24T14:09:33Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7454/com.magpie.app-arm64.fpk",
+              "sha256": "e7b938252711b2ba28d41de0501bea9bf7bff4f924cfd9d04e5f77683fbaad06",
+              "size": 52151413
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7454/com.magpie.app-x86_64.fpk",
+              "sha256": "a7660681686f9882997e2590703a1ba64ee3d8ef36144ff6ec8fa4a7fc33f91f",
+              "size": 56223757
+            }
+          }
         }
       }
     }
