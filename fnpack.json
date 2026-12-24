@@ -164,6 +164,23 @@
               "size": 54982706
             }
           }
+        },
+        "0.1.7376": {
+          "changelog": "- 节省金额数字现在以同样的大号字体显示“Saved”，而不是在其上方用灰色显示。\n- 在 设置 › 模型 › 高级 › 翻译 里选「关闭」后，插件页和资源库市场里已经翻译的介绍会马上变回原文；再选「自动」或某个模型，会马上重新翻译。以前要重新打开页面才会变。\n- 标签后的行内代码中的密码或表格单元格中的密码现在会被屏蔽。\n- Magpie 现在会恢复被模型抄错一两个字母的占位符，而不是让它们保持被改动的状态。\n- Magpie 的网关现在会限制保留的对话提示量，因此它不再无限制地增长。\n- npm 很慢或一直没反应时，安装或更新插件前的恶意软件检查 3 秒后就会同时去问 GitHub，不再只等 npm。「检查更新」也不用先等这项检查，直接去找新版本。\n- 插件的 README 不再因一个从不响应的地址而丢失。\n- npm 和 GitHub 都查不到时，提示会用中文写明两边各自的原因，可以直接再点更新。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7376/CHANGELOG.md)",
+          "updated_at": "2026-12-24T06:18:35Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7376/com.magpie.app-arm64.fpk",
+              "sha256": "f3d66b39b7253804a15f37017ad450caec83118239dc647c5625d571c2b15397",
+              "size": 51405114
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7376/com.magpie.app-x86_64.fpk",
+              "sha256": "cb6c41fbbc8683de2a3b1c9763cc5fa2e5fa2dcad9999b763b62c110a5d97b06",
+              "size": 55424947
+            }
+          }
         }
       }
     }
