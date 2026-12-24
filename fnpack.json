@@ -198,6 +198,23 @@
               "size": 56223757
             }
           }
+        },
+        "0.1.7527": {
+          "changelog": "- Gateway 页面上，密钥的 ⋯ 菜单「高级」里多了「推理强度」：可以选这个密钥能用的最低和最高档，选好后会显示在密钥那一行。\n- 输入法候选窗口现在绘制在 Skydive 窗口和快速面板之上。\n- 在 Linux 上，睡眠现在只会在没有人在电脑前时被阻止。\n- 关闭某个模型或将其限制为某个思考级别现在会应用到引用该模型的每个 ID。\n- 安装或更新某个插件时，其他插件的安装、更新按钮照常能用。等了 10 秒还没下完，页面会说正在等哪个源；失败时会说是哪个源没响应、可以怎么办（#11353）。\n- 经过 magpie 的对话积累到几千个以后，网关不再越跑越慢。magpie 会先忘掉最久没用的对话，正在进行的对话不会因此换账号或换路由规则（#10395）。\n- 智能路由的「已省」不再因为以下调用变少：用了后来移出组的更贵的模型，或长输入按更高一档计费。这样的调用现在算省 $0.00，不再倒扣，「全部」不会再因此比「近 30 天」少。如果某次调用的缓存输入确实比用组内最贵的成员还贵，多花的钱仍会计入，页面会写明多花了多少、为什么。\n- 「会话」页最前面多了一个「全部」：所有 agent 的会话排在一起，最近用过的在最前面，在这里搜索也会一次搜全部。有两个或更多 agent 有会话时才显示。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7527/CHANGELOG.md)",
+          "updated_at": "2026-12-24T23:03:50Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7527/com.magpie.app-arm64.fpk",
+              "sha256": "5094e91bd932fceafc3339eaa6c8958d51e5bb2548a1ebb06e5d08f9135aba89",
+              "size": 52554569
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7527/com.magpie.app-x86_64.fpk",
+              "sha256": "725f2c71a9f03b4b51cd1c8f2a7b63dbfab8b12ab06617c24d73d7922ff98e56",
+              "size": 56663340
+            }
+          }
         }
       }
     }
