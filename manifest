@@ -1,8 +1,8 @@
 appname               = com.magpie.app
-version               = 0.1.7639
+version               = 0.1.7698
 display_name          = Magpie
 desc                  = <p><b>Magpie — 统一的 AI 模型管理与多账号网关</b></p><p>Magpie 将多个模型服务、订阅账号和自定义 API 汇集到 NAS 上的本地网关。你可以在 Web 控制台管理账号、配置模型路由、查看用量和服务状态，并为不同设备分配访问密钥。</p><p>原生支持飞牛 fnOS 的 ARM64 和 x86_64 设备，无需 Docker。提供中文安装向导、自定义端口和应用内在线更新。</p><p>Web 控制台默认端口：3430<br>API 网关默认端口：3425。首次安装默认开启局域网共享，远程调用需使用网关密钥。</p>
-changelog             = 同步上游 Magpie v0.1.7639：GUI 现在加载脚本名称时无需解压每个脚本，从而加快了页面加载速度；只要还有别的账号或模型可用，登录已失效的账号就不再收到请求。以前排在前面的账号占满时，等待中的请求会被转给它，然后收到 401。重新登录后会自动恢复使用 (#10345)；修复了嵌套组规则，以便保留组的首个 token 等待设置。
+changelog             = 同步上游 Magpie v0.1.7698：使用情况页面现在每次轮询仅列出会话文件夹一次，而不是三次；您现在可以将预设供应商的提供程序固定为 HTTP/1.1；供应商可以只把已加入路由组的模型从 Agent 的列表里隐藏：在供应商编辑器的「Agent 的模型列表」里选「仅隐藏已加入路由组的模型」，或运行 `magpie provider listed <id> ungrouped`。其余模型照常...。
 platform              = arm
 source                = thirdparty
 maintainer            = huidegit2
