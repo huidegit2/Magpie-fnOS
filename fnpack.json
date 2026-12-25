@@ -232,6 +232,23 @@
               "size": 56599938
             }
           }
+        },
+        "0.1.7639": {
+          "changelog": "- GUI 现在加载脚本名称时无需解压每个脚本，从而加快了页面加载速度。\n- 只要还有别的账号或模型可用，登录已失效的账号就不再收到请求。以前排在前面的账号占满时，等待中的请求会被转给它，然后收到 401。重新登录后会自动恢复使用 (#10345)。\n- 修复了嵌套组规则，以便保留组的首个 token 等待设置。\n- Codex 登录的是 ChatGPT Free 账号时，Codex 设置「高级」里的「Codex 生图」现在会写明「Free 账号的 Codex 不带生图工具」，并提供「开启 Magpie Image」按钮。还没选生图模型时，按钮会先带你去选。\n- Agent 设置的「高级」里，选项的说明现在显示在名称下方，不再挤在名称旁边。\n- 分享出去的路由组不再带有你给自己的供应商起的名称。之前，按匹配规则选入的模型的设置和部分匹配规则里仍会带上它，公开页面上也能看到。以前分享过的组，请在“路由组”里右键点它，打开“已分享…”，点“更新”，替换网上的内容；导入过它的人不会因此收到新版本提示。\n- 路由组里有这台电脑用不了的模型时（比如两台电脑共用一个组），打开再关上不再提示保存；改别的设置再保存，这些模型的位置和权重也会保留。\n- 打开 Sessions 现在每个会话文件只解包一次，而不是四次。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7639/CHANGELOG.md)",
+          "updated_at": "2026-12-25T14:07:28Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7639/com.magpie.app-arm64.fpk",
+              "sha256": "acce3707d29ad18b2bd0bb1134f99ee8e34fd554da0df26e85ba48d0d47c3384",
+              "size": 52814826
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7639/com.magpie.app-x86_64.fpk",
+              "sha256": "69a1518d3556f0c093f8cf6ba54600af0ab11df6867e4f956074101a499f29a0",
+              "size": 56984954
+            }
+          }
         }
       }
     }
