@@ -215,6 +215,23 @@
               "size": 56663340
             }
           }
+        },
+        "0.1.7579": {
+          "changelog": "- 从文件夹或文件添加的插件，现在会连同文件一起同步到你的其他电脑（跟「供应商」一起同步）。原文件夹里的改动会同步过去；在一台电脑上移除，其他电脑也会移除；你自己改过的副本不会被覆盖。\n- 依赖会在每台电脑上重新安装。密钥（除非你选了同步密钥）、`.env` 和超过 16 MiB 的文件不会同步。\n- 每台电脑都要更新到这个版本。\n- Skill check 现在会检查 hooks 文件、MCP 配置和 SKILL.md 文件中的命令，就像检查脚本一样。\n- Skill check 现在会对通过管道传输到 nc、telnet 或 openssl 的 shell 命令，或由 socat 启动的 shell 命令发出警告。\n- Skill check 现在能够理解每种脚本的注释语法，并将多行命令作为整体进行判断。\n- 分享出去的路由组页面，十五种路由方式的名称现在都与应用里一致。\n- Claude Code：主模型是 Claude 时，在 /model 里选的 1M 路由组或其他供应商的 1M 模型，现在会按「长对话」里设的大小压缩（没改过就是 272K）。以前要到约 967K 才压缩。选「完整窗口」则不限制；Claude 自己的模型不受影响。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7579/CHANGELOG.md)",
+          "updated_at": "2026-12-25T06:18:38Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7579/com.magpie.app-arm64.fpk",
+              "sha256": "35a3619d684e98caf9728e7f970a0f4699abcf52f3d65110f557b67b681c72f2",
+              "size": 52457895
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7579/com.magpie.app-x86_64.fpk",
+              "sha256": "dc3ca4bac53d5c2554d4d51f71b352ca1f0807663e1141725b2fc0fc9d8431d7",
+              "size": 56599938
+            }
+          }
         }
       }
     }
