@@ -249,6 +249,23 @@
               "size": 56984954
             }
           }
+        },
+        "0.1.7698": {
+          "changelog": "- 使用情况页面现在每次轮询仅列出会话文件夹一次，而不是三次。\n- 您现在可以将预设供应商的提供程序固定为 HTTP/1.1。\n- 供应商可以只把已加入路由组的模型从 Agent 的列表里隐藏：在供应商编辑器的「Agent 的模型列表」里选「仅隐藏已加入路由组的模型」，或运行 `magpie provider listed <id> ungrouped`。其余模型照常直接列出；模型移出路由组，或者路由组被关闭后，会重新列出。不选就和以前一样。感谢 TomXPRIME 和 T\\_t\\_\\_biu 提出。\n- macOS 上退出 magpie 时，会保存已经读到的会话内容。以前最多会丢掉一分钟的，下次启动要重新读。\n- 会话索引写入现在每 10 分钟进行一次，而不是每分钟一次，从而减少后台工作负载。\n- 隐私页面现在明确说明，共享组会列出其模式所匹配的模型名称。\n- 首词时间不再包括上传请求体所需的时间。\n- 到同一主机的大型上传现在会使用单独的连接，因此不会互相拖慢速度。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7698/CHANGELOG.md)",
+          "updated_at": "2026-12-25T23:03:07Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7698/com.magpie.app-arm64.fpk",
+              "sha256": "d4f159a84b94fc7cff6023163cce78597063053f459c7803bce9a01326f3baaf",
+              "size": 52448175
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7698/com.magpie.app-x86_64.fpk",
+              "sha256": "a4f79ea0bb7771ea707fe951f0c648cd63a447c35e957d5abbc18d0c542f61f7",
+              "size": 56642052
+            }
+          }
         }
       }
     }
