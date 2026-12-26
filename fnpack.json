@@ -300,6 +300,23 @@
               "size": 56860668
             }
           }
+        },
+        "0.1.7789": {
+          "changelog": "- 修复了当 Chat 也被列出时，插件模型在 Chat API 上被请求，而不是在声明它们的 API 上被请求的问题。\n- 插件现在可以使用 magpie.proxy(url) 来指定其调用所使用的代理。\n- 用量同步在服务器上可以保留 90 天以上：在每台电脑的「设置 › 同步与备份」里，把「服务器保留的用量」改成 1 年或全部；其他电脑会读取服务器上的所有日期，不再只读最近 90 天（#8034、#11423、#10458）。\n- 设置行现在由分隔线隔开。\n- omp 的「顾问」一行里，「每轮」改成了「按轮」，不再和下面的「审查间隔」看着矛盾。写进 omp 配置的内容不变。\n- 通过为每个请求仅创建一次栈并将其大小减半，减少了网关请求的内存使用量。\n- 修复了提供程序和库列表标题下行的对齐问题。\n- 提供商页面现在会在列表下方显示你可以添加的可用提供商，只需向下滚动即可看到。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7789/CHANGELOG.md)",
+          "updated_at": "2026-12-26T21:59:43Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7789/com.magpie.app-arm64.fpk",
+              "sha256": "a36c9fe22b9ca9f6f2e0f75c0d439b902f8d2780fd9a3a35c7a649b6d3b14b62",
+              "size": 52544444
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7789/com.magpie.app-x86_64.fpk",
+              "sha256": "608967321121b0b9cae8eba4c772a4abd1be7458926d96cd6f1fe99e5113a9ed",
+              "size": 56809519
+            }
+          }
         }
       }
     }
