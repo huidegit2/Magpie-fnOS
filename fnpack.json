@@ -266,6 +266,23 @@
               "size": 56642052
             }
           }
+        },
+        "0.1.7733": {
+          "changelog": "- 供应商、网关、模型、Agent、设置、搜索、上下文和同步页里约 180 条中文说明（简体、繁体）更短、更好懂了。资源库、用量、会话、脱敏、插件和 Skydive 页还是原来的文字；各页还有一些地方写着 Key，没有改成「密钥」。\n- 设置 › 额度：「仅手动」的说明现在在每种语言里都写明，打开菜单栏面板的额度也会读取一次。之前只有中文写了这一点。\n- 修复了用量跟踪，使新建 Codex 线程时已结算的天数保持已计入状态（#2278）。\n- WorkBuddy 按单个模型的 tokens 计算的额度，名称现在按界面语言显示，主窗口、面板和托盘提示都一样。之前只有部分模型如此（感谢 X 上的 0xMixiaoxiao）。\n- Claude Code、Codex 和 Pi 自己安装的插件现在也会做安全检查：有警告的会显示标签，`magpie library check` 也会列出（#11227）。\n- 修复了使用情况跟踪，以便在写入请求文件时一个工作会话只计数一次。\n- Requests 页面现在即使没有文件更改也保持文件列表可见。\n- 在供应商表单里测试千问或百炼套餐时，会先挑能对话的模型；遇到「url error」会换下一个再试。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7733/CHANGELOG.md)",
+          "updated_at": "2026-12-26T06:06:58Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7733/com.magpie.app-arm64.fpk",
+              "sha256": "828280637fa2c376679e4d45ca6803c5423968ed6cc37d1ced8d114381512b84",
+              "size": 52543481
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7733/com.magpie.app-x86_64.fpk",
+              "sha256": "c70187349ca5f4f62c4e2ab2753fa0a6409d646d84dbb3e6f03eee5c08956677",
+              "size": 56737721
+            }
+          }
         }
       }
     }
