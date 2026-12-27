@@ -334,6 +334,23 @@
               "size": 56977598
             }
           }
+        },
+        "0.1.7835": {
+          "changelog": "- 路由组的规则里，如果点名的模型在本组已关闭，规则下面现在会直接写明：哪个模型会被跳过；要是都关了，就说明这条规则一个也不发，请求按后面命中的规则走，没有就按路由方式走。开关模型时，这行字马上跟着变（#2101）。\n- MCP 服务器把请求重定向到另一个网站时，它的请求头和登录信息不再跟着发过去；检查时会说明服务器指向了哪里。\n- WebDAV 同步遇到服务器重定向到另一个网站时，不再把你的登录信息带过去；被重定向的写入会报错，不再当成已上传。\n- 安全修复：其他带密钥或登录信息的请求（模型列表、部分登录、Bark 和聊天推送、路由组和资源库的分享）不再跟随重定向去另一个网站，以免密钥和请求内容被对方拿到。\n- 设置搜索在输入搜索文本时不再不断重新运行。\n- 修复了 SQLite 映射数据在其数据库被读取后不返回的问题。\n- Ccode-AI 现在作为合作伙伴在添加面板中可用，有效期至 2027-01-28。\n- Sidrune 的应用内席位再次可用，有效期至 2027-01-28。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7835/CHANGELOG.md)",
+          "updated_at": "2026-12-27T07:10:24Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7835/com.magpie.app-arm64.fpk",
+              "sha256": "177039e5ae670001142c5184965531f196b23ae15dbbdc69f34ba95d72d4022b",
+              "size": 52726541
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7835/com.magpie.app-x86_64.fpk",
+              "sha256": "a2bea3b6bc18a520b81fa9c54c9eda884f477fb743424126578f38a76c950926",
+              "size": 56990034
+            }
+          }
         }
       }
     }
