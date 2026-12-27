@@ -1,8 +1,8 @@
 appname               = com.magpie.app
-version               = 0.1.7858
+version               = 0.1.7872
 display_name          = Magpie
 desc                  = <p><b>Magpie — 统一的 AI 模型管理与多账号网关</b></p><p>Magpie 将多个模型服务、订阅账号和自定义 API 汇集到 NAS 上的本地网关。你可以在 Web 控制台管理账号、配置模型路由、查看用量和服务状态，并为不同设备分配访问密钥。</p><p>原生支持飞牛 fnOS 的 ARM64 和 x86_64 设备，无需 Docker。提供中文安装向导、自定义端口和应用内在线更新。</p><p>Web 控制台默认端口：3430<br>API 网关默认端口：3425。首次安装默认开启局域网共享，远程调用需使用网关密钥。</p>
-changelog             = 同步上游 Magpie v0.1.7858：紧急发布现在会保留其起始版本的外观；返回 Sessions 现在会显示发生了更改的会话；列表没变就不再重发，页面直接用手上那份。
+changelog             = 同步上游 Magpie v0.1.7872：网关不再将以文本形式编写的工具调用误认为 Codex 标题、描述、摘要或提交消息元数据；从终端更改的设置现在会同步到正在运行的应用；托盘面板现在打开时无需加载主窗口的各个部分。
 platform              = arm
 source                = thirdparty
 maintainer            = huidegit2
