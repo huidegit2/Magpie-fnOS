@@ -351,6 +351,23 @@
               "size": 56990034
             }
           }
+        },
+        "0.1.7858": {
+          "changelog": "- 紧急发布现在会保留其起始版本的外观。\n- 返回 Sessions 现在会显示发生了更改的会话。\n- 列表没变就不再重发，页面直接用手上那份。\n- 插件按名字排序时，不再为每一对名字重新准备一套语言排序规则（以前每次打开要准备 7,299 次）。\n- 界面不是英文时，等待翻译的卡片在离开页面后不再留在内存里。\n- 修复了插件和用量页面在返回时刷新并清除任何过期更改的问题。\n- 运行 `magpie webdav`、`s3`、`azure`、`drive` 或 `github` 时，会列出哪些技能有文件太大、没有同步、只留在这台电脑上，以及哪些技能没能同步过来。\n- 安全（Windows）：请求可以在请求头或正文里写明项目文件夹。如果写的是陌生服务器上的共享文件夹，magpie 以前会去查看它，Windows 可能因此连到那台服务器，并交出你的 Windows 登录信息。现在 magpie 不会再查看或记住这样的文件夹。你自己局域网里的共享文件夹和 WSL 里的文件夹不受影响。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7858/CHANGELOG.md)",
+          "updated_at": "2026-12-27T14:32:39Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7858/com.magpie.app-arm64.fpk",
+              "sha256": "5b1f3a6af695af8acf4add2ccce013d615530ec7b2090cc60ce4692e0219a987",
+              "size": 52774718
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7858/com.magpie.app-x86_64.fpk",
+              "sha256": "624c5d42540e3740cc7065c845ae5cf9533bec8d7b8ffa1dfd45be2c03a83629",
+              "size": 57046105
+            }
+          }
         }
       }
     }
