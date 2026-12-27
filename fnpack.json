@@ -385,6 +385,23 @@
               "size": 57055183
             }
           }
+        },
+        "0.1.7891": {
+          "changelog": "- 下载如果一直不结束，现在会在达到 1 GB 后自动停止。\n- 在 Windows 上，便携版 magpie 的脚本现在已对其他账户关闭。\n- 工具的 JSON Schema 可以引用自己的一部分（`$ref`），层层引用时内容会成倍增加。v0.1.7887 给网关里的这项处理加了总量上限，现在自己改写这类定义的插件也有了。由 Factory、Devin、Grok、Command Code、WorkBuddy、Zed 或 Antigravity 插件提供的订阅会自动更新到带上限的版本。普通工具的发送内容不变。\n- 在 Mac 上，magpie 所在文件夹的名字里有 `$` 或反引号时，更新后也能正常重新打开。以前这个名字会原样放进命令行，其中一部分还可能被当成命令执行。\n- 修复了分段控件滑块，使其在普通按压后正确定位。\n- 列表下方的提供程序目录现在可以通过其标题折叠。\n- 工具的 JSON Schema 可以引用自己的一部分（`$ref`），层层引用时内容会成倍增加。网关为 Gemini、Antigravity、Kimi、Grok 和 Copilot 的模型改写这类定义，或检查 MCP 服务器的工具时，以前只限制层数：约 1.4 KB 的定义就能写出 14 MB，或占住一个处理器核心 38 秒。现在总量也有上限，同样的定义不到 15 毫秒。普通工具的发送内容不变。\n- 能发出这种定义的有：持有网关密钥的人、本机上的程序，以及工具被 Agent 转发的 MCP 服务器。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7891/CHANGELOG.md)",
+          "updated_at": "2026-12-27T23:50:52Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7891/com.magpie.app-arm64.fpk",
+              "sha256": "4bd53127df312645621683ca4100bc6763c6b0a5fdf26330372eb818b067ac63",
+              "size": 52744214
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7891/com.magpie.app-x86_64.fpk",
+              "sha256": "35189743299ea74e84a58468ac53f486886f9e088935e2840c58551e1f844c7d",
+              "size": 57011583
+            }
+          }
         }
       }
     }
