@@ -3,7 +3,7 @@ name: Sync Upstream Magpie
 on:
   schedule:
     # Offset from the top-of-hour queue; GitHub may still delay a run.
-    - cron: "17 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       tag:
