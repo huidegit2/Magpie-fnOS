@@ -368,6 +368,23 @@
               "size": 57046105
             }
           }
+        },
+        "0.1.7872": {
+          "changelog": "- 网关不再将以文本形式编写的工具调用误认为 Codex 标题、描述、摘要或提交消息元数据。\n- 从终端更改的设置现在会同步到正在运行的应用。\n- 托盘面板现在打开时无需加载主窗口的各个部分。\n- 在另一个窗口或命令行里更换网关密钥后，「网关」页的「接入」会显示新密钥；以前仍显示已失效的旧密钥。\n- 开着脱敏时，供应商或中转站发来的一条很小的回复，如果键名极长或嵌套极深，不会再占用大量内存和时间。此前，一条 113 KB、键名长 100 KB 的回复要分配 833 MB 内存；现在不超过回复大小的 64 倍（流式回复为 160 倍）。\n- 开着脱敏时，嵌套极深的消息（例如连续几百万个 `[`）不会再让整个 magpie 退出。此前，持有网关密钥的人或本机上的程序，用一条实时语音消息就能做到。现在超过 1 万层的内容会按普通文字脱敏。\n- 减少了插件页面上不必要的绘制，使其更加流畅。\n- 共享指令的每一行现在一直显示各个 Agent 的图标，和技能一致：点亮的就在用，全不亮就是关闭。原来的开关，以及展开后重复的那排图标，都去掉了。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7872/CHANGELOG.md)",
+          "updated_at": "2026-12-27T19:44:33Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7872/com.magpie.app-arm64.fpk",
+              "sha256": "da904b86f1d2396d992ee3c60169277dbac696392f458a72f4f048b622a0cfbe",
+              "size": 52786951
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7872/com.magpie.app-x86_64.fpk",
+              "sha256": "bb3456aa7e80bbe981a64b0689ca437adfdb08a2635eaa3fc423f8297619c00a",
+              "size": 57055183
+            }
+          }
         }
       }
     }
