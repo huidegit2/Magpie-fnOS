@@ -402,6 +402,23 @@
               "size": 57011583
             }
           }
+        },
+        "0.1.7906": {
+          "changelog": "- 新增技能或 MCP 服务器现在可以从 Discover 中的对应面板里移除。\n- 插件终端界面现在会一次性全部更新，而不是在命令完成前发送部分输出。\n- 当消息中引用了你电脑上的图片时，Claude Code 不再读取它们。\n- Artifact REPL 不再把刚刚启动的会话计算两次，因此它旁边的会话不会被拒绝。\n- Magpie 主进程占用的内存更少：Go 用来记录内存分配的那张表从 31.8 MB 降到 14.2 MB（按运行中的 magpie 自己的表算出，没有在连开几天的窗口上实测）。\n- 你现在可以安装 Skydive 插件，将 Skydive 添加到侧边栏。\n- Claude Code 的小任务模型现在会遵循 /model 选择，即使 magpie 窗口已关闭。\n- AIGoCode 加入 add sheet 的合作伙伴，有效期至 2027-01-29。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7906/CHANGELOG.md)",
+          "updated_at": "2026-12-28T06:20:42Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7906/com.magpie.app-arm64.fpk",
+              "sha256": "5e3f7fdc44d46f97f49d122f9c2d2503e5390d43dbcd1d9cb8c5005b73bb5ffd",
+              "size": 52769322
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7906/com.magpie.app-x86_64.fpk",
+              "sha256": "e676cd5e5e8a4d14c56ea86f141818a5ffe0b63197fe44eaf73335e1dca27943",
+              "size": 57046921
+            }
+          }
         }
       }
     }
