@@ -470,6 +470,23 @@
               "size": 57199932
             }
           }
+        },
+        "0.1.8006": {
+          "changelog": "- 网关现在带限制读取供应商的 WebSocket，以更可靠地处理其流。\n- WorkBuddy 和 WorkBuddy AI 现在使用提供程序插件版本 0.2.93。\n- 在回复刚结束后请求的大型轮次现在会等待其空间，而不是失败（#11895）。\n- 您自己的压缩规则现在即使在缓存有结果时也会被遵循。\n- 设置里的搜索更快了：各个列表都有内容时，输入第一个字母后出结果从 102 毫秒降到 78 毫秒（Mac mini 上用 WebKit 测的）；之后每个字母的计算量少 20% 到 79%。\n- 通过 Responses WebSocket（`/v1/responses`）收到特别长的回复时，magpie 不再另外留一整份。比最大请求还长的回复照样完整转给客户端，只是不再留存：下一轮如果引用它，会得到 `previous_response_not_found`，客户端会把对话重新发一遍。用 92 段、每段 1 MiB 的回复测试，以前占 114 MiB，现在 41 MiB。\n- 一条回复里带有特别多的回复 id 时，不再长时间占满一个处理器核心：12 万个 id 以前要 16 到 36 秒，现在 23 毫秒。这两种情况都只有你自己添加的供应商才能造成，也没有人报告遇到过。\n- 由极多很小的 JSON 值组成的请求，以前会让 magpie 占用远超其大小的内存：一个有 1600 万个 0 的列表（32 MB，压缩后只发送几 KB）会占用 12.8 GB，耗时将近三分钟。现在超过 524,288 个值的请求（向量和重排为 8,388,608 个）会立即返回 413；没超过但值很多的请求，按值的数量排队等内存。只有持有网关密钥的客户端或本机上的程序能这样做；没有人报告过，不紧急。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8006/CHANGELOG.md)",
+          "updated_at": "2026-12-29T17:59:17Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8006/com.magpie.app-arm64.fpk",
+              "sha256": "5ee022dcc9ae8d1ac04bbd70436c47af8d8b0ae63f5a39bf86e632989ddf1306",
+              "size": 52986467
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8006/com.magpie.app-x86_64.fpk",
+              "sha256": "b8d2f1207fe9cd88f0f9f38a6f0d2bf9687226b54ecdcfdc592a01c8113f4798",
+              "size": 57295418
+            }
+          }
         }
       }
     }
