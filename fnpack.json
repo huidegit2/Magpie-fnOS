@@ -487,6 +487,23 @@
               "size": 57295418
             }
           }
+        },
+        "0.1.8037": {
+          "changelog": "- 路由现在根据 API 密钥在提供商列表中的位置进行查找，而不是扫描整个列表，从而加快了密钥选择速度。\n- Claude Desktop 的连接检查现在会访问它指定的模型。\n- Mac 繁忙时，「请求」页不再为了等系统告知哪些会话文件夹有变化而一次次等上 1 秒：现在最多等 0.1 秒，没等到就直接列出文件夹（#11900、#7031）。\n- 用量历史较长时，「用量」页打开更快：用量日志里已经写完的日期只核对一次，不再每次打开页面都重新核对（#8455、#11900）。\n- 「开始」菜单里有一个损坏的快捷方式时，请求可能失败。magpie 会读「开始」菜单的快捷方式，好显示请求来自哪个应用；文件头写的长度超过文件实际内容时，读取会出错。现在会跳过这样的快捷方式。没有人报告过这个问题，是读代码时发现的。\n- 用量：「概览」不再读取它用不到的按会话列表，会话多时返回的数据小几倍；页面显示不变（#11900）。\n- 开启脱敏后，退出 magpie 时 Codex 的一部分请求会不经脱敏发给 OpenAI。magpie 关闭期间，有一个小的转发程序让 Codex 用它自己的登录继续工作。它会拦下无法脱敏的对话请求，但网页搜索、图片请求和记忆摘要会原样发出。如果只在 Codex 自己的页面开启脱敏、「设置」里没有开启，连对话也会原样发出。现在这些请求都会被拒绝，直到你重新打开 magpie。这些请求只发给了 OpenAI，用的是你自己的登录。\n- 如果「设置」里开启了脱敏，但单独把 Codex 设为不脱敏，退出 magpie 后 Codex 现在可以继续使用。以前会被拒绝。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8037/CHANGELOG.md)",
+          "updated_at": "2026-12-29T23:35:09Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8037/com.magpie.app-arm64.fpk",
+              "sha256": "e006a29208e6c856891ccee65443091fc3b55149dc0db08f96b2930262f37e98",
+              "size": 53030102
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8037/com.magpie.app-x86_64.fpk",
+              "sha256": "836f10794d99d14c4f03e903a7eeccc7cea5850a70be6b19145a24c118f9eb7b",
+              "size": 57329797
+            }
+          }
         }
       }
     }
