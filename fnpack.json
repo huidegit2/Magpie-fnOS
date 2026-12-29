@@ -453,6 +453,23 @@
               "size": 57142009
             }
           }
+        },
+        "0.1.7969": {
+          "changelog": "- 在「供应商」或「Agent」页改了模型，「网关」页会跟着更新；此前打开过一次「网关」页后，它一直显示旧的模型列表（#11509）。\n- 「用量 › 会话」的项目和模型卡片，费用数值较长时不再超出边框（#11405）。\n- 轻量模式现在可以从托盘菜单打开和关闭。\n- 修复了一个网关问题，Poe 的 Gemini 可能会拒绝某些有效请求（#10591）。\n- 更新了 GUI 中的繁体中文上下文提示，改为显示“上游添加”。\n- 修复了被推理打断的侧调用可能会再次发送的问题（#11807）。\n- 修复了 GUI 中的一个问题：某个测试的沙箱可能会显示来自上一次测试的网页。\n- 供应商的一次流式回复里，工具调用或其他部分超过 65,536 个时，magpie 现在会停止接收并告诉客户端原因；以前会为每一个都留一份记录，回复多长就占多少内存。40 万个没有名字的调用（共 6.7 MB）以前占 226 MB 内存，现在 41 MB；经 Responses 接口请求的 16.3 MB 有名字的调用以前占 602 MB，现在 9 MB。3 万个调用的回复仍能正常通过。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7969/CHANGELOG.md)",
+          "updated_at": "2026-12-29T09:31:07Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7969/com.magpie.app-arm64.fpk",
+              "sha256": "843f2e77e04802bb1512b4a6255cb34989ffa09b99e7caed7f6dfc22edc744f5",
+              "size": 52902044
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7969/com.magpie.app-x86_64.fpk",
+              "sha256": "1dfa0d587494fea32dd6bb00c298ddef7db10728131a822256370ee2b35314cb",
+              "size": 57199932
+            }
+          }
         }
       }
     }
