@@ -436,6 +436,23 @@
               "size": 57089662
             }
           }
+        },
+        "0.1.7942": {
+          "changelog": "- Chat 请求里带很多没有名字的工具时，现在一遍读完。以前可能超过 30 秒的路由时限，返回 504；同样的请求现在 1.2 秒。\n- 检查已保存的 Claude 会话是否还有原来那些工具，快了很多：10 万个工具以前要 18.6 秒，现在 0.06 秒。\n- 很长的姓名列表脱敏更快：2 万个中文姓名以前要 16.5 秒，现在 0.1 秒。\n- 一个 ChatGPT 账号都没有时，「Codex 小模型备用」现在也能用了。以前即使设了备用，Codex 整理记忆和提示词建议的请求仍会返回 404（yetone/magpie#11705）。\n- 一次开始很多工具调用的回复读得快多了：20 万个调用以前 90 秒还没读完，现在不到 1 秒。\n- 结构化输出的回复如果开头有很长一串空白，不再每来一段就从头重读：40 万段以前要 90 秒以上，现在几毫秒。\n- magpie 在 Codex 对话之外单独请求的标题和总结，遇到一直不结束的回复会放弃（到 256 MB 为止）；答案里最多带请求 schema 写明的 16 个字段。\n- 现在告诉 Agent 的是整个回复的 token 数，不再只是思考部分的。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.7942/CHANGELOG.md)",
+          "updated_at": "2026-12-29T01:52:48Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7942/com.magpie.app-arm64.fpk",
+              "sha256": "ea56c4d0f89f052adae10cf8e0e961e9eb0b4d8ce2b88aabaf674029b4ebcc5f",
+              "size": 52850454
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.7942/com.magpie.app-x86_64.fpk",
+              "sha256": "5cc6d40d2a3eb691fff1b09387dcbcc4c4db7911890b95e436a24f90e40682c3",
+              "size": 57142009
+            }
+          }
         }
       }
     }
