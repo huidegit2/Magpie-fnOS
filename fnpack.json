@@ -538,6 +538,23 @@
               "size": 57532148
             }
           }
+        },
+        "0.1.8083": {
+          "changelog": "- Windows 和 Linux 应用现在也提供“在终端中打开”功能（#11950）。\n- 路由组屏幕现在以中文显示排除的计数和列表。\n- 当提供商报告模糊的凭据时，magpie 现在会询问它所需的单一密钥标头。\n- 修复了网关，使缓存的令牌计数在聊天中继期间保持同步（#11667）。\n- 供应商、模型或分组改名，或者两个供应商合并后，分组的黑名单（0.1.8079 新增）仍然有效。以前名单里还是旧名字，被排除的模型可能又被用到。\n- 分组里再套分组时，外层的黑名单也管得到里层的模型。\n- 公开分享分组时，黑名单里不再带出你自己起的供应商名。\n- 导入的分组如果黑名单读不懂，会拒绝导入。以前会丢掉整份黑名单，照样导入分组。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8083/CHANGELOG.md)",
+          "updated_at": "2026-12-30T21:21:06Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8083/com.magpie.app-arm64.fpk",
+              "sha256": "e1dd52624e274dbcdf05e846b6e663cb8c955da6a77d9811efe1896b9de7d053",
+              "size": 55206069
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8083/com.magpie.app-x86_64.fpk",
+              "sha256": "fe1af890f8a6f112e7bd21d4eceb5b564b72be6f2ca2f95271a392b225ee9024",
+              "size": 59534588
+            }
+          }
         }
       }
     }
