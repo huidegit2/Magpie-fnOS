@@ -504,6 +504,23 @@
               "size": 57329797
             }
           }
+        },
+        "0.1.8055": {
+          "changelog": "- OIDC 发行方签名密钥现在通过 HTTPS 获取，以提高安全性。\n- 修复了 magpie-image，使视频 ID 能正确用于请求路径中。\n- 技能仓库的重定向搜索现在会解释为什么不需要规则。\n- 修复了在保存确认之前将设置开关切回时没有恢复的问题。\n- 当某个密钥有大量请求时，路由界面加载近期请求的速度更快。\n- ChatGPT：额度不再跳回旧数字（比如重置之后）。之前网关保持的长连接会重复报出它刚建立时的用量。\n- 脱敏（设置 › 隐私与安全）现在多认得四十家服务的密钥，包括机器人令牌和群聊 Webhook 地址，发出的请求和 magpie 自己的日志里都会遮住。\n- 工具返回的内容里引用的 .env 文件或日志，现在每一行都会脱敏，不再只处理第一行。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8055/CHANGELOG.md)",
+          "updated_at": "2026-12-30T06:16:43Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8055/com.magpie.app-arm64.fpk",
+              "sha256": "b9b081e6ba2af12605dec59b03419ab42581cd6234b4634eec8a00d6cb33d49a",
+              "size": 53105464
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8055/com.magpie.app-x86_64.fpk",
+              "sha256": "8daa8b25a2d22e02186c2f4448f2b250e16d7463f18806bc22a6b512fed16d86",
+              "size": 57414490
+            }
+          }
         }
       }
     }
