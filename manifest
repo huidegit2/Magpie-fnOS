@@ -1,8 +1,8 @@
 appname               = com.magpie.app
-version               = 0.1.8073
+version               = 0.1.8083
 display_name          = Magpie
 desc                  = <p><b>Magpie — 统一的 AI 模型管理与多账号网关</b></p><p>Magpie 将多个模型服务、订阅账号和自定义 API 汇集到 NAS 上的本地网关。你可以在 Web 控制台管理账号、配置模型路由、查看用量和服务状态，并为不同设备分配访问密钥。</p><p>原生支持飞牛 fnOS 的 ARM64 和 x86_64 设备，无需 Docker。提供中文安装向导、自定义端口和应用内在线更新。</p><p>Web 控制台默认端口：3430<br>API 网关默认端口：3425。首次安装默认开启局域网共享，远程调用需使用网关密钥。</p>
-changelog             = 同步上游 Magpie v0.1.8073：插件页面现在在侧边栏中归入“插件页面”下，而不再显示第二个“插件”；插件代理现在以 magpie 身份连接，而不是显示一个没有任何作用的 "New session default" 选项（#11659）；Alma 模型现在会在 magpie 同步其模型列表时保留您所选择的设置。
+changelog             = 同步上游 Magpie v0.1.8083：Windows 和 Linux 应用现在也提供“在终端中打开”功能（#11950）；路由组屏幕现在以中文显示排除的计数和列表；当提供商报告模糊的凭据时，magpie 现在会询问它所需的单一密钥标头。
 platform              = arm
 source                = thirdparty
 maintainer            = huidegit2
