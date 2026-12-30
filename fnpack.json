@@ -521,6 +521,23 @@
               "size": 57414490
             }
           }
+        },
+        "0.1.8073": {
+          "changelog": "- 插件页面现在在侧边栏中归入“插件页面”下，而不再显示第二个“插件”。\n- 插件代理现在以 magpie 身份连接，而不是显示一个没有任何作用的 \"New session default\" 选项（#11659）。\n- Alma 模型现在会在 magpie 同步其模型列表时保留您所选择的设置。\n- 修复了提供程序登录，使重复使用的名称获得不同的 ID（#11629）。\n- PII 扫描现在在等待文本时使用更少内存。\n- 现在可以删除无人登录的订阅所遗留的设置。\n- 共享 Dynamic 组的页面现在将其命名为 \"Dynamic\"，而不是 \"Another way\"（#11961）。\n- 资源库：编辑或新建技能时，文本框重新和对话框一样宽，之前缩到了约 200 像素。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8073/CHANGELOG.md)",
+          "updated_at": "2026-12-30T14:23:28Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8073/com.magpie.app-arm64.fpk",
+              "sha256": "c17cde6965cf7ae7f385dd295d1dce6a37e1288593fce55cfac273e91fd6297e",
+              "size": 53215511
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8073/com.magpie.app-x86_64.fpk",
+              "sha256": "5c54177a5c8b5053894bea2d28714b61f49c1f9b83182f16a02fb7e9a2f0765f",
+              "size": 57532148
+            }
+          }
         }
       }
     }
