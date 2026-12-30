@@ -1,8 +1,8 @@
 appname               = com.magpie.app
-version               = 0.1.8037
+version               = 0.1.8055
 display_name          = Magpie
 desc                  = <p><b>Magpie — 统一的 AI 模型管理与多账号网关</b></p><p>Magpie 将多个模型服务、订阅账号和自定义 API 汇集到 NAS 上的本地网关。你可以在 Web 控制台管理账号、配置模型路由、查看用量和服务状态，并为不同设备分配访问密钥。</p><p>原生支持飞牛 fnOS 的 ARM64 和 x86_64 设备，无需 Docker。提供中文安装向导、自定义端口和应用内在线更新。</p><p>Web 控制台默认端口：3430<br>API 网关默认端口：3425。首次安装默认开启局域网共享，远程调用需使用网关密钥。</p>
-changelog             = 同步上游 Magpie v0.1.8037：路由现在根据 API 密钥在提供商列表中的位置进行查找，而不是扫描整个列表，从而加快了密钥选择速度；Claude Desktop 的连接检查现在会访问它指定的模型；Mac 繁忙时，「请求」页不再为了等系统告知哪些会话文件夹有变化而一次次等上 1 秒：现在最多等 0.1 秒，没等到就直接列出文件夹（#11900、#7031）。
+changelog             = 同步上游 Magpie v0.1.8055：OIDC 发行方签名密钥现在通过 HTTPS 获取，以提高安全性；修复了 magpie-image，使视频 ID 能正确用于请求路径中；技能仓库的重定向搜索现在会解释为什么不需要规则。
 platform              = arm
 source                = thirdparty
 maintainer            = huidegit2
