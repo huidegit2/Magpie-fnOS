@@ -555,6 +555,23 @@
               "size": 59534588
             }
           }
+        },
+        "0.1.8103": {
+          "changelog": "- 网页不能再占满 magpie 的内存了。以前模型用网页抓取工具、或在聊天页里读取网页时，如果对方故意写了一个恶意网页，就能占满内存：36 KB 的标签会占用约 590 MB，5 MB 的网页足以让 magpie 直接退出。现在每个网页只读到固定的标签数和文字长度，到那时已经读到的内容仍会照常交给模型。\n- 修复了网关未将中继半行内的保活消息作为该半行的一部分读取的问题（#7012）。\n- 目录现在会为不透明的 Qoder ID 保留版本名称（#11059）。\n- Keybalance 示例现在使用今天的日期作为最后一天，而不是 2026-12-31 (#11995)。\n- 提供商路由现在在做基于配额的决策时使用实际的池速率限制窗口，因此请求会根据实际可用容量发送（#11851）。\n- 算 DeepSeek 的闲时价格时，已补上中国 2027 年的法定节假日。不补的话，明年有 18 个工作日的费用会显示得偏高；DeepSeek 的实际扣费不受影响。\n- 要往回翻的那天调用越多，受益越明显。\n- 如果最近两天的调用已经满 100 次，这次没有变化，原本就很快。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8103/CHANGELOG.md)",
+          "updated_at": "2026-12-31T02:40:45Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8103/com.magpie.app-arm64.fpk",
+              "sha256": "452b5865cc278bf67e73a1d9ea2dc8c22fcb6c6bd0076b6c2dc08c2a60a92992",
+              "size": 55235656
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8103/com.magpie.app-x86_64.fpk",
+              "sha256": "259de1956423df839faab9c37c3840d14ba4aadecd7606c2071147b9aaff9cac",
+              "size": 59566360
+            }
+          }
         }
       }
     }
