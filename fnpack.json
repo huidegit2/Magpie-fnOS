@@ -589,6 +589,23 @@
               "size": 59623213
             }
           }
+        },
+        "0.1.8153": {
+          "changelog": "- 尚无输入的 Claude Code 调用现在会推迟到在其轮次之前读取的消息处理完毕后再执行，以便它们仍能获得该上下文（#12082）。\n- 编辑器中的提供程序标签现在会显示它们所用的决策模型。\n- 谁受益：在“脱敏”里开着“用本地模型查找”的人，记住的结果越多省得越多。没开模型的话没有变化。\n- 总内存每次跑的差别很大：以前 134 到 180 MB，现在 117 到 160 MB，六组对比里每组都是新版更低。48 个会话同时进行时，两个版本的总内存重叠太多，分不出高下（以前 162 到 202 MB，现在 139 到 174 MB）。\n- 脱敏的内容和以前一样，磁盘上的记录格式也没变，之前的识别结果继续可用。\n- PII 脱敏现在在处理检测到的信息时更高效地利用内存。\n- 资源库里的服务器带有密钥时，如果某个项目的配置文件是由 git 管理的，magpie 不再把密钥写进这个文件，并会提示你。以前密钥可能会随项目一起提交并推送出去。\n- 旧版本已经写进这类文件里的密钥还留在原处。如果这个文件提交过，请到供应商那里换一个新密钥。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8153/CHANGELOG.md)",
+          "updated_at": "2026-12-31T18:44:11Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8153/com.magpie.app-arm64.fpk",
+              "sha256": "a6245755bd2c4b2fbba99963cd8465b19b6bddf8f900e0d73a416f6c28c53177",
+              "size": 55358320
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8153/com.magpie.app-x86_64.fpk",
+              "sha256": "41aaa006f12a9c12f8c55e7177f9a9f130cde69822759df8f1f6dbd077ed6ae5",
+              "size": 59706658
+            }
+          }
         }
       }
     }
