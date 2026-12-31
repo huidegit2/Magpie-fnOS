@@ -572,6 +572,23 @@
               "size": 59566360
             }
           }
+        },
+        "0.1.8117": {
+          "changelog": "- 修复了过度脱敏的问题，该问题可能会将命令中的端口列表当作账号号码隐藏起来。\n- 账号到了用量上限或额度窗口用完后，套餐里的免费模型照常能用；这次补上的是没说明窗口不算哪些模型的插件（Command Code、CatPaw）。\n- Grok：插件会更新到 0.2.22，从其他电脑同步过来的账号可以登录了。\n- 网关现在完全按照发送时的原样记录模型名称，包括空格，用于用量测量。\n- 历史记录越多、越常接着写上周或更早的会话，提升越明显。\n- 同一天里之后再看，本来就快，没有变化。\n- 更新后第一次启动会把每一天各数一遍，只有这一次，实测 3.05 秒，比以前略久。\n- 两个版本显示的数字相同。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8117/CHANGELOG.md)",
+          "updated_at": "2026-12-31T10:48:46Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8117/com.magpie.app-arm64.fpk",
+              "sha256": "aac4a3565278aba9591b23710cb2c4d6da8b946ca6b194380455bcdb653206dc",
+              "size": 55279033
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8117/com.magpie.app-x86_64.fpk",
+              "sha256": "138ba9f06e1c73a8384c6454805e8cab649ae5542f45c3d9307482bb1ba11bd7",
+              "size": 59623213
+            }
+          }
         }
       }
     }
