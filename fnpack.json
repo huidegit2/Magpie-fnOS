@@ -657,6 +657,23 @@
               "size": 60107688
             }
           }
+        },
+        "0.1.8233": {
+          "changelog": "- 评论现在在发送时会包含最新的工具，而不是启动时可用的工具。\n- 用量现在会显示归入 Other 的模型及其各自占比。\n- 崩溃运行的日志行现在会标识具体是哪一次崩溃。\n- Artifacts：把页面评论发给 OpenCode 后，它又只能处理这一个页面了。以前 OpenCode 的后台服务开着时，页面里的话（可能是别人写的）能诱导它读取、修改或删除你的其他页面，还能使用 magpie 的记忆、邮箱和浏览器工具。Antigravity 也同样不再共用后台服务。\n- 没法限制在自己文件夹里的 Codex（旧版，或 Windows 上没有沙箱的），处理评论时不能再打开你硬盘上其他地方的图片。其中 0.150 之前的版本没法这样限制，评论会提示你先更新 Codex。\n- 谁受益：同时开着好几个长会话的人。\n- 没有明显变化：一次只有一个长会话（Codex 的格式 38 → 37–38 MB，Claude 的格式 39 → 40–43 MB）；最高点也没变，它出现得更早，在读入请求的时候（八个、应用里：124 → 122 MB 和 160 → 160 MB）。如果第一个字很久才来（测试里是 9 秒），前 30 秒里没有减少。\n- CPU：没有减少。五个 Codex 格式的请求一起来时，五个加起来可能多用约 0.02 秒（0.46 → 0.48 秒）。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8233/CHANGELOG.md)",
+          "updated_at": "2027-01-01T22:44:53Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8233/com.magpie.app-arm64.fpk",
+              "sha256": "ec66c2943662b87cf80be44e74d023844c5327ad7079736217e362a25bf61ed5",
+              "size": 55831286
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8233/com.magpie.app-x86_64.fpk",
+              "sha256": "8735d63fe9ba6853a655e7d458615e79308bb5632fad8628558b8bcec4948440",
+              "size": 60215742
+            }
+          }
         }
       }
     }
