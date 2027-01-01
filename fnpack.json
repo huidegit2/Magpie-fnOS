@@ -640,6 +640,23 @@
               "size": 60017934
             }
           }
+        },
+        "0.1.8211": {
+          "changelog": "- 谁受益：用 ChatGPT 登录、并且接入了 magpie 的 Codex，几个长对话同时进行时最明显。\n- 没有明显变化：每个请求用的 CPU，以及请求收完之后的内存。\n- 不变的：发出去和收回来的内容。\n- 修复了网关，以便从存储位置正确读取较长的压缩响应体。\n- 超过一天的用量窗口（周、月）选了「按配速」时，现在按天放出份额，一周的窗口每天约 14%，不再每聊几轮就停；当天没用完的留到后面几天。已经选了「按配速」的账号更新后就按新规则走（#12135）。\n- 资源库 › 共享指令：「把它的内容移入共享指令」现在只移你自己写的内容，RTK 写的那一行或那一段留在该 Agent 自己的文件里，不再让每个 Agent 都指向 RTK。以前已经移过去的不会自动删，需要在共享指令里自己删掉。\n- 谁受益：同时跑着几个长会话，而且 agent 和供应商用的格式不一样的人，哪两种格式都算。\n- 回复慢的要晚一些：第一个字要等 9 秒时，头半分钟没有变化（八个同时，144 → 143 MB）；请求来了大约一分钟后内存才还回去：147 → 73–74 MB。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8211/CHANGELOG.md)",
+          "updated_at": "2027-01-01T16:43:56Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8211/com.magpie.app-arm64.fpk",
+              "sha256": "f55bcd16c59272205d848f55a6c03bd3bbb792086e05461eedb7e99aeeeba911",
+              "size": 55722780
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8211/com.magpie.app-x86_64.fpk",
+              "sha256": "195cd09f85067740affdf020bb7fd9ad36ccb7ef39330425754a421125167f6f",
+              "size": 60107688
+            }
+          }
         }
       }
     }
