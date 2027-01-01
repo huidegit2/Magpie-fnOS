@@ -623,6 +623,23 @@
               "size": 59996386
             }
           }
+        },
+        "0.1.8185": {
+          "changelog": "- 请求进行中，连线上的虚线每一轮都按同样的几步移动，看起来和占用都与之前一样。\n- 网关页：点击或刷新时，能更快判断页面内容有没有变化。列表很长时（24 个提供方、720 个模型），这一步从 1.2 毫秒降到 0.14 毫秒（Mac 上的 WebKit）。\n- 网关现在会显示被冻结账户是否仍有剩余积分。\n- 修复了在 /v1/responses 上转换 Chat 与 Responses 请求时嵌套函数工具选择的问题（#12015）。\n- 谁受益：在 macOS 和 Linux 上，由 Agent 自己启动 `magpie mcp image` 或快速工具的用户，同时开着很多会话时最明显。十个空闲会话大约能省下 76 MB。\n- 不会丢东西：已经生成的图片和视频照样能取到；正在生成时，服务会保持原样。\n- 如果 Agent 隔一会儿就来问一次，也不用每次都付出代价：刚休息就被叫醒的服务，下次会等得更久才休息，最长 5 分钟。\n- 不变的部分：服务工作时的内存；通过资源库里的 MCP 路由接入的 Agent（它们不会启动这个进程）；以及 Windows 上的一切。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8185/CHANGELOG.md)",
+          "updated_at": "2027-01-01T08:15:13Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8185/com.magpie.app-arm64.fpk",
+              "sha256": "b08b2ece4e11aae50dbdf6c36655a3510e8c62f2d4e72d1d791918df53102d63",
+              "size": 55632297
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8185/com.magpie.app-x86_64.fpk",
+              "sha256": "3e8e41e0e453112ab4a9560a4376703c76af5571ba706063ebf0b4be7775908a",
+              "size": 60017934
+            }
+          }
         }
       }
     }
