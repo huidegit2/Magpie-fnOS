@@ -606,6 +606,23 @@
               "size": 59706658
             }
           }
+        },
+        "0.1.8177": {
+          "changelog": "- 谁受益：在 macOS 和 Linux 上，让 Agent 自己启动 magpie 服务的用户，会话开得越多省得越多。四个会话各开八个服务，大约能省 220 MB。\n- 这八个服务是浏览器、搜索、识图、记忆、会话、设置、信箱和 Artifacts。Agent 的配置不用改，得到的回答也一样。\n- 不变的部分：通过资源库里的 MCP 路由接入的 Agent，本来就不会启动这些进程，所以没有变化。画图服务仍然是完整的 magpie；Windows 上也全部照旧。\n- 如果某次更新带来了新版的小程序，更新后第一次启动服务会多花大约三分之一秒，因为 macOS 要检查它，只有这一次。\n- magpie 自己的 MCP 服务器现在作为小型辅助程序运行。\n- 有请求正在进行时，“模型流转”更省 CPU：打开一个长会话（252 个请求）放着不动，每秒占用的 CPU 从 213 毫秒降到 124 毫秒（少 42%，在 Mac 的 WebKit 里测得）。现在画面要变时才重画，不再固定每秒画十二次。\n- 在 Orca 里建的每个 bot 都能在「资源库」›「技能」里单独勾选。选中的技能会复制到它的文件夹，它原有的技能保持不变，没勾选的不会放进去。只管技能，不含 MCP 服务器（#11377）。\n- 火山引擎 Agent Plan 的团队席位会显示 5 小时、每天、每周、每月的用量窗口，和同一个访问密钥下的个人套餐分开显示。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8177/CHANGELOG.md)",
+          "updated_at": "2027-01-01T00:31:42Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8177/com.magpie.app-arm64.fpk",
+              "sha256": "485522cfeedc6b9a97809485981bdec54b00a5a8d196bbb5c3009062fe8d2689",
+              "size": 55626620
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8177/com.magpie.app-x86_64.fpk",
+              "sha256": "bfa394d689a5660d913807a630dfe4e1aeeebe34559ee8d3ea7d419b760cef3d",
+              "size": 59996386
+            }
+          }
         }
       }
     }
