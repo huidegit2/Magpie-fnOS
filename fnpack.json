@@ -691,6 +691,23 @@
               "size": 60270191
             }
           }
+        },
+        "0.1.8279": {
+          "changelog": "- 从自己的面板安装的提供商插件现在会在那里提供“登录”选项。\n- Artifact 查看器现已支持韩语。\n- 权限与存储面板让每个词都保持在一行内。\n- 保持固定的页眉现在会保留其控件周围的完整焦点环。\n- 在供应商页搜索时，结果末尾会多一行「没找到满意的？在插件里搜索「…」」，点一下就带着同样的词去插件里找。\n- 一次性权限不再被记忆为持久偏好（#10451）。\n- 「脱敏密钥」现在也会脱敏写在代码和命令里的密钥：`Authorization: \"Bearer …\"`、基本认证里的密码、网址主机名前的令牌（`https://…@主机`）、`echo … | sudo -S`、按用途命名的密钥（`encryption_key`、`signing_key`、`APP_KEY=base64:…`），以及云账号的 AK/SK。以前这些可能会原样发给模型服务商。\n- 脚本、`curl -b`、`.env` 文件、浏览器导出的 Cookie 和 cookies.txt 里的 Cookie 现在也会脱敏。\n\n[查看完整更新记录](https://github.com/huidegit2/Magpie-fnOS/blob/v0.1.8279/CHANGELOG.md)",
+          "updated_at": "2027-01-02T11:27:58Z",
+          "os_min_version": "1.2.1200",
+          "packages": {
+            "arm": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8279/com.magpie.app-arm64.fpk",
+              "sha256": "443bc07900d54d51792d46464e2756f5f815841494d0e72bc01e002a58b73b45",
+              "size": 56007880
+            },
+            "x86": {
+              "download_url": "https://github.com/huidegit2/Magpie-fnOS/releases/download/v0.1.8279/com.magpie.app-x86_64.fpk",
+              "sha256": "7db76040588a0792f32add41133414ace91f382e80a04c157dff58d29a53269d",
+              "size": 60400629
+            }
+          }
         }
       }
     }
